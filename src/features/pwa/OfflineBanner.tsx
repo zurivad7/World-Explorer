@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useOnlineStatus } from '@/lib/pwa';
 
 /**
@@ -6,6 +7,7 @@ import { useOnlineStatus } from '@/lib/pwa';
  * the child (and a watching parent) that nothing is broken.
  */
 export function OfflineBanner() {
+  const { t } = useTranslation();
   const online = useOnlineStatus();
   if (online) return null;
   return (
@@ -13,7 +15,7 @@ export function OfflineBanner() {
       <span className="offline-banner__icon" aria-hidden="true">
         📴
       </span>
-      <span>You’re offline — you can still play and explore. Progress saves on this device.</span>
+      <span>{t('offline.message')}</span>
     </div>
   );
 }

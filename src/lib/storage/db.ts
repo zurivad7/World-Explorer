@@ -1,8 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import type { GameMode, Profile, Progress } from '@/types';
 
-/** Current profile schema version (PRD §14 schemaVersion). */
-export const SCHEMA_VERSION = 1;
+/** Current profile schema version (PRD §14 schemaVersion). v2 adds `language`. */
+export const SCHEMA_VERSION = 2;
 
 /** Fixed key for the single local profile / stats row. */
 export const PROFILE_KEY = 'local';

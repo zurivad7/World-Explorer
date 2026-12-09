@@ -27,15 +27,18 @@ export const paths = {
 
 export interface NavItem {
   to: string;
+  /** i18n key under "nav" (e.g. "home"); also the English fallback label source. */
+  key: string;
+  /** English label — the fallback if a translation is missing. */
   label: string;
   icon: string;
 }
 
 /** Primary bottom/side navigation (kept short and uncluttered per PRD S01). */
 export const primaryNav: NavItem[] = [
-  { to: paths.home, label: 'Home', icon: '🏠' },
-  { to: paths.map, label: 'Explore', icon: '🗺️' },
-  { to: paths.play, label: 'Play', icon: '🎮' },
-  { to: paths.passport, label: 'Passport', icon: '🛂' },
-  { to: paths.settings, label: 'Settings', icon: '⚙️' },
+  { to: paths.home, key: 'home', label: 'Home', icon: '🏠' },
+  { to: paths.map, key: 'explore', label: 'Explore', icon: '🗺️' },
+  { to: paths.play, key: 'play', label: 'Play', icon: '🎮' },
+  { to: paths.passport, key: 'passport', label: 'Passport', icon: '🛂' },
+  { to: paths.settings, key: 'settings', label: 'Settings', icon: '⚙️' },
 ];
