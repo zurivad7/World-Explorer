@@ -10,6 +10,8 @@ import { answerMatches } from '@/lib/game-engine';
 import { getCountryById } from '@/data';
 import type { Country, Question } from '@/types';
 import { LazyWorldMap } from '@/features/map/LazyWorldMap';
+import { useGeoNames } from '@/i18n/useGeoNames';
+import { localizedCapitalName, localizedCountryName } from '@/i18n/geoNames';
 import { getSpeedRunMode, neighbourPair, speedRunPool, SPEED_RUN_SECONDS } from './speedRunModes';
 import { choiceOptions, shuffledDeck } from './speedRunDeck';
 import { buildResolver } from './countryLetters';
@@ -23,14 +25,17 @@ interface Feedback {
   targetId: string;
 }
 
-/** The label the player is trying to produce for a given item. */
-function answerLabel(kind: string, country: Country): string {
-  return kind === 'capital' ? country.capital : country.name;
+/** The label the player is trying to produce for a given item, in the active language. */
+function answerLabel(kind: string, country: Country, lang: string): string {
+  return kind === 'capital'
+    ? localizedCapitalName(country, lang)
+    : localizedCountryName(country, lang);
 }
 
 /** S07b Speed Run — a timed blitz (flags / find-it / typed capitals / neighbours), ages 8+. */
 export function SpeedRunScreen() {
   const { t } = useTranslation();
+  const { countryName, capitalName, lang } = useGeoNames();
   const { kind } = useParams<{ kind: string }>();
   const { profile } = useProfile();
   const progress = useProgress();
@@ -99,7 +104,7 @@ export function SpeedRunScreen() {
       void progress.recordAnswer(synthetic, isCorrect);
       setFeedback({
         ok: isCorrect,
-        answer: answerLabel(mode.kind, current),
+        answer: answerLabel(mode.kind, current, lang),
         targetId: current.id,
         ...(tappedId ? { tappedId } : {}),
       });
@@ -112,7 +117,7 @@ export function SpeedRunScreen() {
         isCorrect ? 350 : 900
       );
     },
-    [phase, feedback, current, mode, progress]
+    [phase, feedback, current, mode, progress, lang]
   );
 
   const restart = useCallback(() => {
@@ -239,7 +244,7 @@ export function SpeedRunScreen() {
                 disabled={Boolean(feedback)}
                 onClick={() => answer(c.id === current.id, c.id)}
               >
-                {c.name}
+                {countryName(c)}
               </button>
             ))}
           </div>
@@ -249,10 +254,10 @@ export function SpeedRunScreen() {
       {mode.kind === 'find-it' ? (
         <>
           <p className="quiz-prompt">
-            {t('games.speed.find')} <strong>{current.name}</strong>
+            {t('games.speed.find')} <strong>{countryName(current)}</strong>
           </p>
           <LazyWorldMap
-            ariaLabel={t('games.speed.findAria', { name: current.name })}
+            ariaLabel={t('games.speed.findAria', { name: countryName(current) })}
             onSelectCountry={(id) => answer(id === current.id, id)}
             className="world-map--explore"
             {...mapHighlight}
@@ -264,14 +269,19 @@ export function SpeedRunScreen() {
         <>
           <p className="quiz-prompt">
             {t('games.speed.capitalOfPre')}
-            <strong>{current.name}</strong>
+            <strong>{countryName(current)}</strong>
             {t('games.speed.capitalOfPost')}
           </p>
           <form
             className="speedrun-typing"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!feedback) answer(answerMatches(text, current.capital));
+              // Accept the English capital or the localized one.
+              if (!feedback)
+                answer(
+                  answerMatches(text, current.capital) ||
+                    answerMatches(text, capitalName(current))
+                );
             }}
           >
             <input
@@ -281,7 +291,7 @@ export function SpeedRunScreen() {
               autoCorrect="off"
               autoCapitalize="words"
               spellCheck={false}
-              aria-label={t('games.speed.typeCapitalAria', { name: current.name })}
+              aria-label={t('games.speed.typeCapitalAria', { name: countryName(current) })}
               value={text}
               onChange={(e) => setText(e.target.value)}
               disabled={Boolean(feedback)}
@@ -301,11 +311,11 @@ export function SpeedRunScreen() {
               <li key={n.id} className="quiz-subject">
                 <img
                   src={assetUrl(getCountryById(n.id)?.flagAsset ?? '')}
-                  alt={t('games.speed.flagOf', { name: n.name })}
+                  alt={t('games.speed.flagOf', { name: countryName(n) })}
                   width={72}
                   height={54}
                 />
-                <span className="quiz-subject__name">{n.name}</span>
+                <span className="quiz-subject__name">{countryName(n)}</span>
               </li>
             ))}
           </ul>
@@ -314,7 +324,12 @@ export function SpeedRunScreen() {
             className="speedrun-typing"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!feedback) answer(resolver.resolve(text)?.id === current.id);
+              // Accept the English name (via the resolver's aliases) or the localized name.
+              if (!feedback)
+                answer(
+                  resolver.resolve(text)?.id === current.id ||
+                    answerMatches(text, countryName(current))
+                );
             }}
           >
             <input

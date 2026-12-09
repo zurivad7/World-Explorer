@@ -46,10 +46,10 @@ A quality pass after the rapid Phase-A game additions.
 Multi-language support. English stays the default and is unchanged; Dutch (`nl`) is
 opt-in. This covers the **infrastructure**, the app shell and first-run journey, the
 language pickers (onboarding, settings, Home, and a compact one in the global header),
-the **in-game and gameplay screens**, and — most recently — the **country detail and map
-screens** (continent/region names included). The only user-facing copy still English is
-the *generated quiz content* (prompts/explanations) and the *country/capital names*, both
-deferred to a data/content phase (below).
+the **in-game and gameplay screens**, the **country detail and map screens**, and — most
+recently — the **data/content phase for country and capital names** (all 194, translated
+for display). The only user-facing copy still English is the *generated quiz content*
+(the question prompts/explanations), deferred to a content phase (below).
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -97,21 +97,31 @@ deferred to a data/content phase (below).
   translated via `geo.continents.*` / `geo.regions.*`, keyed by the English value with it
   as the `t()` fallback (shown in the continent filter, the country list, and the detail
   subtitle/rows). The 194 country names + capitals remain English (deferred data vocab).
-- **Deferred to later phases.** Generated quiz prompts/explanations (translate the ~50
-  generator templates and regenerate, not the 3k output strings) → a content phase; the
-  remaining structured-data vocabulary (194 country names + capitals, authored facts) →
-  same data phase, which also unblocks the typed letter games in non-English locales.
-  With country detail and the map done, no non-game **UI chrome** surface remains
-  untranslated.
+- **Country & capital names (data/content phase).** All 194 country names and capitals
+  are translated in [`src/i18n/geoNames.ts`](src/i18n/geoNames.ts) (id → name, per
+  language; English falls back to the dataset). Components resolve them through the
+  `useGeoNames()` hook, so names render localized in Country Detail, the Map list/search
+  (search matches English **and** localized), the Quiz (option labels, subjects, titles),
+  and the timed Speed Run deck. The two typed Speed Runs (Capital/Neighbours Blitz) accept
+  **either** the English or the Dutch answer. Guarded by `tests/unit/i18n/geoNames.test.ts`
+  (every active id has a non-empty Dutch name + capital; no stray ids; fallback behaviour).
+- **Deferred to later phases.** (1) Generated quiz prompts/explanations — translate the
+  ~50 generator templates and regenerate, not the 3k output strings. (2) The three
+  **letter-composition** Speed Runs (Country Letters, Letter Count Blitz, Capital Letters)
+  still operate on English spellings: their answer sets are computed from English letters,
+  so they need per-language recomputation and intentionally still show/accept English names
+  (they do **not** use `useGeoNames()`). Everything else now renders country/capital names
+  in the active language.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
   matching `{{placeholders}}` on **every** key. `tests/e2e/i18n.spec.ts` verifies Dutch
   switching/persistence, the Home and header pickers, and that the quiz and Speed Run
   gameplay chrome render in Dutch, and that the map + country detail (incl. translated
-  continent/region) render in Dutch.
-- **Gate** — typecheck, lint, 206 unit tests, 66 e2e (Chromium + mobile-safari), and the
-  production PWA build all green.
+  continent/region and localized country/capital names) render in Dutch.
+- **Gate** — typecheck, lint, 213 unit tests, 66 e2e (Chromium + mobile-safari), and the
+  production PWA build all green. (One pre-existing country-quiz e2e flake — the detail
+  route races the profile gate after onboarding — is masked by CI's `retries: 2`.)
 
 ## Deployment & custom domain
 
