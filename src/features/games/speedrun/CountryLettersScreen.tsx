@@ -6,6 +6,8 @@ import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
 import { useProgress } from '@/app/providers/ProgressProvider';
 import type { Country } from '@/types';
+import { useGeoNames } from '@/i18n/useGeoNames';
+import { localizedCountryName } from '@/i18n/geoNames';
 import { isSpeedRunAllowed } from './age';
 import {
   LETTER_RULES,
@@ -22,6 +24,8 @@ type Phase = 'ready' | 'running' | 'done';
  *  (or contain) a given letter before the clock runs out. Ages 8+. */
 export function CountryLettersScreen() {
   const { t } = useTranslation();
+  const { lang } = useGeoNames();
+  const nameOf = useCallback((c: Country) => localizedCountryName(c, lang), [lang]);
   const { profile } = useProfile();
   const progress = useProgress();
   const allowed = isSpeedRunAllowed(profile?.ageBand);
@@ -36,11 +40,12 @@ export function CountryLettersScreen() {
   const recordedRef = useRef(false);
 
   const meta = LETTER_RULES[rule];
-  const resolver = useMemo(() => buildResolver(), []);
-  const letter = useMemo(() => pickLetter(rule, seed), [rule, seed]);
+  // The answer set, letter choice and resolver all follow the active-language names.
+  const resolver = useMemo(() => buildResolver(undefined, nameOf), [nameOf]);
+  const letter = useMemo(() => pickLetter(rule, seed, undefined, nameOf), [rule, seed, nameOf]);
   const answerSet = useMemo(
-    () => (letter ? countriesForLetter(letter, rule) : []),
-    [letter, rule]
+    () => (letter ? countriesForLetter(letter, rule, undefined, nameOf) : []),
+    [letter, rule, nameOf]
   );
   const namedIds = useMemo(() => new Set(named.map((c) => c.id)), [named]);
 
@@ -81,25 +86,25 @@ export function CountryLettersScreen() {
     if (phase !== 'running' || !letter) return;
     const guess = text.trim();
     if (!guess) return;
-    const result = judgeGuess(guess, letter, rule, namedIds, resolver);
+    const result = judgeGuess(guess, letter, rule, namedIds, resolver, nameOf);
     setText('');
     switch (result.status) {
       case 'correct': {
         const next = [result.country, ...named];
         setNamed(next);
-        setMessage({ ok: true, text: t('games.letters.correct', { name: result.country.name }) });
+        setMessage({ ok: true, text: t('games.letters.correct', { name: nameOf(result.country) }) });
         // Cleared the whole set — end early with a win rather than idle time.
         if (next.length >= answerSet.length) setPhase('done');
         break;
       }
       case 'duplicate':
-        setMessage({ ok: false, text: t('games.letters.duplicate', { name: result.country.name }) });
+        setMessage({ ok: false, text: t('games.letters.duplicate', { name: nameOf(result.country) }) });
         break;
       case 'wrong-letter':
         setMessage({
           ok: false,
           text: t(rule === 'starts' ? 'games.letters.wrongLetterStarts' : 'games.letters.wrongLetterContains', {
-            name: result.country.name,
+            name: nameOf(result.country),
             letter: letter.toUpperCase(),
           }),
         });
@@ -107,7 +112,7 @@ export function CountryLettersScreen() {
       default:
         setMessage({ ok: false, text: t('games.letters.unknown') });
     }
-  }, [phase, letter, rule, text, named, namedIds, answerSet.length, resolver, t]);
+  }, [phase, letter, rule, text, named, namedIds, answerSet.length, resolver, nameOf, t]);
 
   if (!allowed) {
     return (
@@ -176,7 +181,7 @@ export function CountryLettersScreen() {
             <ul className="chip-list">
               {missed.map((c) => (
                 <li key={c.id}>
-                  <span className="chip">{c.name}</span>
+                  <span className="chip">{nameOf(c)}</span>
                 </li>
               ))}
             </ul>
@@ -250,7 +255,7 @@ export function CountryLettersScreen() {
         <ul className="chip-list letter-named" aria-label={t('games.letters.namedListAria')}>
           {named.map((c) => (
             <li key={c.id}>
-              <span className="chip chip--good">{c.name}</span>
+              <span className="chip chip--good">{nameOf(c)}</span>
             </li>
           ))}
         </ul>

@@ -113,14 +113,20 @@ Geography Detective prompt's free-text clues), deferred below.
   name, with the baked English `prompt` as the fallback (so English is byte-identical and
   Geography Detective — no `promptId`, free-text clues — stays English). Continent Challenge
   options are localized via `geo.continents`. 18 of the 19 prompt templates are covered.
-- **Deferred to later phases.** (1) Question **explanations** — shown after answering; many
+- **Letter-composition Speed Runs (language-aware).** Country Letters, Letter Count Blitz
+  and Capital Letters are built on which letters a name/capital contains, so they must run
+  over the **localized** names. `countryLetters.ts`, `letterCount.ts` and `capitalLetters.ts`
+  thread an optional `NameOf`/`CapitalOf` resolver (default = the English field, so existing
+  behaviour and tests are unchanged); the screens pass a `localizedCountryName`/
+  `localizedCapitalName` resolver for the active language. In Dutch the round's letter/length,
+  the answer set, the letter/length matching, and the chips all follow the Dutch names (e.g.
+  "D" accepts *Duitsland*; "Peking" counts under P), and the resolver accepts the English name
+  too. Guarded by `tests/unit/games/letterGamesI18n.test.ts`.
+- **Deferred to a later phase.** Question **explanations** (shown after answering) — many
   embed templated free-text (lie reasons, "in common" truths, odd-one-out reasoning) and
   multiple specific countries, so they need the same `*Id`+structured-vars treatment plus
-  the underlying authored data (facts, language/currency words). (2) The three
-  **letter-composition** Speed Runs (Country Letters, Letter Count Blitz, Capital Letters)
-  still operate on English spellings: their answer sets are computed from English letters,
-  so they need per-language recomputation and intentionally still show/accept English names
-  (they do **not** use `useGeoNames()`).
+  the underlying authored data (facts, language/currency words); find-the-lie and in-common
+  also have free-text statement *options*. Still English for now.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
@@ -128,8 +134,8 @@ Geography Detective prompt's free-text clues), deferred below.
   switching/persistence, the Home and header pickers, and that the quiz and Speed Run
   gameplay chrome render in Dutch, and that the map + country detail (incl. translated
   continent/region and localized country/capital names) render in Dutch.
-- **Gate** — typecheck, lint, 219 unit tests, `validate:content`, 66 e2e (Chromium +
-  mobile-safari), and the production PWA build all green. (One pre-existing country-quiz
+- **Gate** — typecheck, lint, 223 unit tests, `validate:content`, 67 e2e (Chromium +
+  mobile-safari), and the production PWA build all green. (The pre-existing country-quiz
   e2e flake — the detail route races the profile gate after onboarding — is masked by CI's
   `retries: 2`.)
 

@@ -12,6 +12,13 @@ import { countries } from '@/data';
 export const CAPITAL_LETTERS_SECONDS = 120;
 
 /**
+ * How to read a country's capital for the letter game. Defaults to the English dataset
+ * capital; the screen passes a localized resolver so the game works in the active language.
+ */
+export type CapitalOf = (country: Country) => string;
+const englishCapital: CapitalOf = (c) => c.capital;
+
+/**
  * Minimum capitals a letter must have to be offered, so a two-minute round has enough
  * to chase and never ends almost immediately. With the current dataset this yields a
  * good spread (A, B, C, D, K, L, M, N, P, R, S, T, V) and drops the near-empty letters
@@ -20,32 +27,42 @@ export const CAPITAL_LETTERS_SECONDS = 120;
 const MIN_FOR_LETTER = 6;
 
 /** The first a–z letter of a country's capital (accents/punctuation stripped). */
-export function capitalFirstLetter(country: Country): string {
-  const match = normalizeAnswer(country.capital).match(/[a-z]/);
+export function capitalFirstLetter(country: Country, capitalOf: CapitalOf = englishCapital): string {
+  const match = normalizeAnswer(capitalOf(country)).match(/[a-z]/);
   return match ? match[0] : '';
 }
 
 /** Every active country whose capital starts with `letter` (the round's answer set). */
 export function capitalsForLetter(
   letter: string,
-  source: readonly Country[] = countries
+  source: readonly Country[] = countries,
+  capitalOf: CapitalOf = englishCapital
 ): Country[] {
-  return source.filter((c) => c.active && c.capital.length > 0 && capitalFirstLetter(c) === letter);
+  return source.filter(
+    (c) => c.active && capitalOf(c).length > 0 && capitalFirstLetter(c, capitalOf) === letter
+  );
 }
 
 /** Letters a–z that have at least the minimum number of capitals. */
-export function playableLetters(source: readonly Country[] = countries): string[] {
+export function playableLetters(
+  source: readonly Country[] = countries,
+  capitalOf: CapitalOf = englishCapital
+): string[] {
   const out: string[] = [];
   for (let i = 0; i < 26; i++) {
     const letter = String.fromCharCode(97 + i);
-    if (capitalsForLetter(letter, source).length >= MIN_FOR_LETTER) out.push(letter);
+    if (capitalsForLetter(letter, source, capitalOf).length >= MIN_FOR_LETTER) out.push(letter);
   }
   return out;
 }
 
 /** Pick a playable letter deterministically from a seed (undefined only if none qualify). */
-export function pickLetter(seed: string, source: readonly Country[] = countries): string | undefined {
-  return seededShuffle(playableLetters(source), `capital-letters-${seed}`)[0];
+export function pickLetter(
+  seed: string,
+  source: readonly Country[] = countries,
+  capitalOf: CapitalOf = englishCapital
+): string | undefined {
+  return seededShuffle(playableLetters(source, capitalOf), `capital-letters-${seed}`)[0];
 }
 
 export interface CapitalResolver {
@@ -59,20 +76,29 @@ export interface CapitalResolver {
  * "Saint John's" and "St. George's" both resolve either way). Match is exact on the
  * normalised forms, never a substring.
  */
-export function buildCapitalResolver(source: readonly Country[] = countries): CapitalResolver {
+export function buildCapitalResolver(
+  source: readonly Country[] = countries,
+  capitalOf: CapitalOf = englishCapital
+): CapitalResolver {
   const byKey = new Map<string, Country>();
   const add = (key: string, c: Country): void => {
     const k = normalizeAnswer(key);
     if (k && !byKey.has(k)) byKey.set(k, c);
   };
-  for (const c of source) {
-    if (!c.active || c.capital.length === 0) continue;
-    const norm = normalizeAnswer(c.capital);
+  const addCapital = (capital: string, c: Country): void => {
+    if (capital.length === 0) return;
+    const norm = normalizeAnswer(capital);
     add(norm, c);
-    const beforeComma = c.capital.split(',')[0];
+    const beforeComma = capital.split(',')[0];
     if (beforeComma) add(beforeComma, c); // "Washington, D.C." → "washington"
     if (/\bsaint\b/.test(norm)) add(norm.replace(/\bsaint\b/g, 'st'), c); // Saint John's → St John's
     if (/\bst\b/.test(norm)) add(norm.replace(/\bst\b/g, 'saint'), c); // St. George's → Saint George's
+  };
+  for (const c of source) {
+    if (!c.active) continue;
+    // Register the localized capital and the English capital, so typing either resolves.
+    addCapital(capitalOf(c), c);
+    addCapital(c.capital, c);
   }
   return {
     resolve: (typed) => byKey.get(normalizeAnswer(typed)),
@@ -93,11 +119,12 @@ export function judgeCapitalGuess(
   typed: string,
   letter: string,
   named: ReadonlySet<string>,
-  resolver: CapitalResolver
+  resolver: CapitalResolver,
+  capitalOf: CapitalOf = englishCapital
 ): CapitalGuessOutcome {
   const country = resolver.resolve(typed);
   if (!country) return { status: 'unknown' };
-  if (capitalFirstLetter(country) !== letter) return { status: 'wrong-letter', country };
+  if (capitalFirstLetter(country, capitalOf) !== letter) return { status: 'wrong-letter', country };
   if (named.has(country.id)) return { status: 'duplicate', country };
   return { status: 'correct', country };
 }
