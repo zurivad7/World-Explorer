@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { paths, primaryNav } from '@/app/routes';
+import { LanguageSelect } from '@/components/LanguageSelect';
 import { OfflineBanner } from '@/features/pwa/OfflineBanner';
 import { AppFooter } from './AppFooter';
 
@@ -16,6 +17,9 @@ export function AppLayout() {
           </span>
           <span className="app-header__title">World Explorer</span>
         </Link>
+        <div className="app-header__lang">
+          <LanguageSelect variant="compact" />
+        </div>
       </header>
 
       <nav className="app-nav" aria-label="Primary">
