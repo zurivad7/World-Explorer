@@ -401,6 +401,21 @@ body {
   margin-bottom: var(--space);
 }
 
+/* Home language picker: a tidy, centered control below the tiles rather than a
+   full-width form field. */
+.home-language {
+  margin-top: calc(var(--space) * 1.5);
+  display: flex;
+  justify-content: center;
+}
+
+.home-language .field {
+  margin-bottom: 0;
+  width: 100%;
+  max-width: 280px;
+  text-align: center;
+}
+
 .field__label {
   display: block;
   font-weight: 700;
