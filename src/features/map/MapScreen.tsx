@@ -7,6 +7,7 @@ import { countries } from '@/data';
 import { CONTINENTS, type Continent } from '@/types';
 import { assetUrl } from '@/lib/assets';
 import { useProgress } from '@/app/providers/ProgressProvider';
+import { useGeoNames } from '@/i18n/useGeoNames';
 import { MASTERED_THRESHOLD } from '@/lib/game-engine';
 import { LazyWorldMap } from './LazyWorldMap';
 
@@ -17,6 +18,7 @@ import { LazyWorldMap } from './LazyWorldMap';
  */
 export function MapScreen() {
   const { t } = useTranslation();
+  const { countryName, capitalName, lang } = useGeoNames();
   const navigate = useNavigate();
   const { discoveredCountryIds, progressByKey } = useProgress();
   const [continent, setContinent] = useState<Continent | 'all'>('all');
@@ -37,11 +39,19 @@ export function MapScreen() {
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const matches = (c: (typeof countries)[number]) => {
+      if (!q) return true;
+      // Match the English name/capital and the localized ones, so search works
+      // whichever language the player types in.
+      return [c.name, c.capital, countryName(c), capitalName(c)].some((s) =>
+        s.toLowerCase().includes(q)
+      );
+    };
     return countries
       .filter((c) => continent === 'all' || c.continent === continent)
-      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [continent, query]);
+      .filter(matches)
+      .sort((a, b) => countryName(a).localeCompare(countryName(b), lang));
+  }, [continent, query, countryName, capitalName, lang]);
 
   return (
     <Screen title={t('map.title')} subtitle={t('map.subtitle')}>
@@ -102,7 +112,7 @@ export function MapScreen() {
                 height={24}
                 loading="lazy"
               />
-              <span className="country-list__name">{c.name}</span>
+              <span className="country-list__name">{countryName(c)}</span>
               <span className="country-list__continent">{t(`geo.continents.${c.continent}`, c.continent)}</span>
             </Link>
           </li>

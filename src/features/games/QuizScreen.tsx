@@ -22,6 +22,7 @@ import {
   type QuizSession,
 } from '@/lib/game-engine';
 import type { Question } from '@/types';
+import { useGeoNames } from '@/i18n/useGeoNames';
 import { getGameModeMeta } from './gameModes';
 import { WAGER_TIERS, scoreBet } from './bet';
 import {
@@ -40,10 +41,14 @@ import { CountrySilhouette } from '@/components/CountrySilhouette';
 
 const DAILY = 'daily';
 
-function labelForOption(question: Question, option: string): string {
+function labelForOption(
+  question: Question,
+  option: string,
+  nameOf: (id: string) => string
+): string {
   const kind = optionKind(question);
   if (kind === 'country-name' || kind === 'country-flag') {
-    return getCountryById(option)?.name ?? option;
+    return nameOf(option);
   }
   if (kind === 'colours') return option.split('-').join(', ');
   return option;
@@ -51,6 +56,12 @@ function labelForOption(question: Question, option: string): string {
 
 export function QuizScreen() {
   const { t } = useTranslation();
+  const { countryName } = useGeoNames();
+  // Resolve a country id to its localized name for option labels/subjects.
+  const nameOf = (id: string): string => {
+    const c = getCountryById(id);
+    return c ? countryName(c) : id;
+  };
   const { mode, countryId } = useParams<{ mode: string; countryId: string }>();
   const { profile } = useProfile();
   const progress = useProgress();
@@ -188,7 +199,7 @@ export function QuizScreen() {
   }
 
   const title = isCountry
-    ? t('games.quiz.countryQuiz', { name: country?.name ?? t('games.quiz.countryFallback') })
+    ? t('games.quiz.countryQuiz', { name: country ? countryName(country) : t('games.quiz.countryFallback') })
     : isDaily
       ? t('games.quiz.daily')
       : meta
@@ -199,7 +210,7 @@ export function QuizScreen() {
   const backTo = isCountry && country ? paths.country(country.id) : paths.play;
   const backLabel =
     isCountry && country
-      ? t('games.quiz.backToCountry', { name: country.name })
+      ? t('games.quiz.backToCountry', { name: countryName(country) })
       : t('games.common.backToGames');
 
   if (!built) {
@@ -319,11 +330,11 @@ export function QuizScreen() {
               <li key={id} className="quiz-subject">
                 <img
                   src={assetUrl(subject?.flagAsset ?? '')}
-                  alt={t('games.quiz.flagOf', { name: subject?.name ?? id })}
+                  alt={t('games.quiz.flagOf', { name: nameOf(id) })}
                   width={72}
                   height={54}
                 />
-                <span className="quiz-subject__name">{subject?.name ?? id}</span>
+                <span className="quiz-subject__name">{nameOf(id)}</span>
               </li>
             );
           })}
@@ -379,10 +390,10 @@ export function QuizScreen() {
                 className={multiOptionClass(option)}
                 disabled={Boolean(feedback)}
                 aria-pressed={selected.has(option)}
-                aria-label={labelForOption(question, option)}
+                aria-label={labelForOption(question, option, nameOf)}
                 onClick={() => toggleSelected(option)}
               >
-                {labelForOption(question, option)}
+                {labelForOption(question, option, nameOf)}
               </button>
             ))}
           </div>
@@ -407,13 +418,13 @@ export function QuizScreen() {
               type="button"
               className={optionClass(option)}
               disabled={Boolean(feedback) || betLocked}
-              aria-label={labelForOption(question, option)}
+              aria-label={labelForOption(question, option, nameOf)}
               onClick={() => choose(option)}
             >
               {kind === 'country-flag' ? (
                 <img
                   src={assetUrl(getCountryById(option)?.flagAsset ?? '')}
-                  alt={labelForOption(question, option)}
+                  alt={labelForOption(question, option, nameOf)}
                   width={96}
                   height={72}
                 />
@@ -428,7 +439,7 @@ export function QuizScreen() {
                   ))}
                 </span>
               ) : (
-                labelForOption(question, option)
+                labelForOption(question, option, nameOf)
               )}
             </button>
           ))}

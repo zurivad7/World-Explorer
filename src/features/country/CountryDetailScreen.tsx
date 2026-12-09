@@ -5,12 +5,14 @@ import { SpeakButton } from '@/components/SpeakButton';
 import { paths } from '@/app/routes';
 import { getCountryById } from '@/data';
 import { assetUrl } from '@/lib/assets';
+import { useGeoNames } from '@/i18n/useGeoNames';
 import { LazyWorldMap } from '@/features/map/LazyWorldMap';
 import { formatLatLng } from './format';
 
 /** S04 Country Detail — flag, capital, continent, region, neighbours, facts (PRD §8, §13). */
 export function CountryDetailScreen() {
   const { t } = useTranslation();
+  const { countryName, capitalName } = useGeoNames();
   const { id } = useParams<{ id: string }>();
   const country = id ? getCountryById(id) : undefined;
 
@@ -24,8 +26,9 @@ export function CountryDetailScreen() {
     );
   }
 
-  // Continent/region are a small, closed geographic vocabulary — translated with the
-  // English value as the fallback (quiz content and country names stay a later phase).
+  // Localized display names (English falls back to the dataset values).
+  const name = countryName(country);
+  const capital = capitalName(country);
   const continentLabel = t(`geo.continents.${country.continent}`, country.continent);
   const regionLabel = t(`geo.regions.${country.region}`, country.region);
 
@@ -71,14 +74,14 @@ export function CountryDetailScreen() {
 
   return (
     <Screen
-      title={country.name}
+      title={name}
       subtitle={`${continentLabel} • ${regionLabel}`}
-      titleAction={<SpeakButton text={country.name} />}
+      titleAction={<SpeakButton text={name} />}
     >
       <img
         className="country-flag"
         src={assetUrl(country.flagAsset)}
-        alt={t('country.flagOf', { name: country.name })}
+        alt={t('country.flagOf', { name })}
         width={120}
         height={90}
         loading="lazy"
@@ -87,7 +90,7 @@ export function CountryDetailScreen() {
       <LazyWorldMap
         focusId={country.id}
         highlightedIds={new Set([country.id])}
-        ariaLabel={t('country.mapAria', { name: country.name })}
+        ariaLabel={t('country.mapAria', { name })}
         className="world-map--detail"
         {...(country.latlng ? { markerLatLng: country.latlng } : {})}
       />
@@ -97,8 +100,8 @@ export function CountryDetailScreen() {
           <dt>{t('country.capital')}</dt>
           <dd>
             <span className="detail-list__value-with-audio">
-              {country.capital}
-              <SpeakButton text={country.capital} />
+              {capital}
+              <SpeakButton text={capital} />
             </span>
           </dd>
         </div>
@@ -142,7 +145,7 @@ export function CountryDetailScreen() {
             {neighbours.map((n) => (
               <li key={n.id}>
                 <Link to={paths.country(n.id)} className="chip">
-                  {n.name}
+                  {countryName(n)}
                 </Link>
               </li>
             ))}

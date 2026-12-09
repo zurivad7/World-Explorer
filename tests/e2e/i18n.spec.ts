@@ -144,11 +144,15 @@ test('Map and country detail chrome are translated to Dutch', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Alles', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Europa', exact: true })).toBeVisible();
 
-  // Open a country; its detail chrome and continent/region labels are translated.
+  // Country names in the list are localized (search by the Dutch name finds it).
+  await page.getByRole('searchbox').fill('Duitsland');
+  await expect(page.getByRole('link', { name: /Duitsland/ })).toBeVisible();
+
+  // Open a country; chrome, continent/region, name and capital are all translated.
   await page.goto('/country/fr');
-  await expect(page.getByRole('heading', { name: 'France' })).toBeVisible();
-  // Continent/region are translated in the subtitle ("Europa • West-Europa").
+  await expect(page.getByRole('heading', { name: 'Frankrijk' })).toBeVisible();
   await expect(page.getByText('Europa • West-Europa')).toBeVisible();
+  await expect(page.getByText('Parijs')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Goed om te weten' })).toBeVisible();
   await expect(page.getByRole('link', { name: /speel dit land/i })).toBeVisible();
 });
