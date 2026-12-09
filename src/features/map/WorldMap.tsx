@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
@@ -49,10 +50,11 @@ export function WorldMap({
   markerLatLng,
   showTiles = false,
   interactive = true,
-  ariaLabel = 'World map',
+  ariaLabel,
   className,
   ...stateInput
 }: WorldMapProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.GeoJSON | null>(null);
@@ -195,7 +197,7 @@ export function WorldMap({
   if (error) {
     return (
       <div className={className ? `world-map world-map--error ${className}` : 'world-map world-map--error'}>
-        <p>The map couldn’t load right now. You can still play all the other games.</p>
+        <p>{t('map.error')}</p>
       </div>
     );
   }
@@ -205,7 +207,7 @@ export function WorldMap({
       ref={containerRef}
       className={className ? `world-map ${className}` : 'world-map'}
       role="application"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t('map.mapAria')}
     />
   );
 }

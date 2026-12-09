@@ -126,3 +126,29 @@ test('Speed Run gameplay chrome is translated to Dutch', async ({ page }) => {
   // The capital prompt is translated.
   await expect(page.getByText(/wat is de hoofdstad van/i)).toBeVisible();
 });
+
+test('Map and country detail chrome are translated to Dutch', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  // Switch to Dutch, then open Explore (nav link now reads "Ontdek").
+  await page.getByRole('banner').getByLabel(/language/i).selectOption('nl');
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Ontdek', exact: true })
+    .click();
+
+  // The map screen chrome and the continent filter are in Dutch.
+  await expect(page.getByRole('heading', { name: 'Ontdek de wereld' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alles', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Europa', exact: true })).toBeVisible();
+
+  // Open a country; its detail chrome and continent/region labels are translated.
+  await page.goto('/country/fr');
+  await expect(page.getByRole('heading', { name: 'France' })).toBeVisible();
+  // Continent/region are translated in the subtitle ("Europa • West-Europa").
+  await expect(page.getByText('Europa • West-Europa')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Goed om te weten' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /speel dit land/i })).toBeVisible();
+});
