@@ -132,6 +132,34 @@ test('Speed Run gameplay chrome is translated to Dutch', async ({ page }) => {
   await expect(page.getByText(/wat is de hoofdstad van/i)).toBeVisible();
 });
 
+test('Country Letters plays in Dutch (letter game is language-aware)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  await page.getByRole('banner').getByLabel(/language/i).selectOption('nl');
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Spelen', exact: true })
+    .click();
+  await page.getByRole('link', { name: /speed run/i }).click();
+  await expect(page).toHaveURL(/\/play\/speed$/);
+  await page.getByText('Landletters').click();
+
+  // The standalone letter game is in Dutch, and a round starts.
+  await expect(page.getByRole('heading', { name: 'Landletters' })).toBeVisible();
+  await page.getByRole('button', { name: /start de klok/i }).click();
+
+  // The prompt shows which letter to name countries for ("Landen die ...").
+  await expect(page.locator('.quiz-prompt')).toContainText(/landen die/i);
+
+  // An unrecognised guess gives the Dutch "not a country" feedback — proving the typed
+  // answer flows through the (now language-aware) resolver.
+  await page.getByRole('textbox').fill('qzxwv');
+  await page.getByRole('button', { name: /^toevoegen$/i }).click();
+  await expect(page.getByRole('status')).toContainText(/geen land dat we kennen/i);
+});
+
 test('Map and country detail chrome are translated to Dutch', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /8–10/i }).click();

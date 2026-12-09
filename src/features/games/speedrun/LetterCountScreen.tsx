@@ -6,6 +6,8 @@ import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
 import { useProgress } from '@/app/providers/ProgressProvider';
 import type { Country } from '@/types';
+import { useGeoNames } from '@/i18n/useGeoNames';
+import { localizedCountryName } from '@/i18n/geoNames';
 import { isSpeedRunAllowed } from './age';
 import {
   buildResolver,
@@ -24,6 +26,8 @@ const LETTER_COUNT_SECONDS = 60;
  *  exact number of letters (5 → India, China, Niger) before the clock runs out. Ages 8+. */
 export function LetterCountScreen() {
   const { t } = useTranslation();
+  const { lang } = useGeoNames();
+  const nameOf = useCallback((c: Country) => localizedCountryName(c, lang), [lang]);
   const { profile } = useProfile();
   const progress = useProgress();
   const allowed = isSpeedRunAllowed(profile?.ageBand);
@@ -36,9 +40,13 @@ export function LetterCountScreen() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const recordedRef = useRef(false);
 
-  const resolver = useMemo(() => buildResolver(), []);
-  const length = useMemo(() => pickLength(seed), [seed]);
-  const answerSet = useMemo(() => (length ? countriesForLength(length) : []), [length]);
+  // Answer set, length choice and resolver follow the active-language names.
+  const resolver = useMemo(() => buildResolver(undefined, nameOf), [nameOf]);
+  const length = useMemo(() => pickLength(seed, undefined, nameOf), [seed, nameOf]);
+  const answerSet = useMemo(
+    () => (length ? countriesForLength(length, undefined, nameOf) : []),
+    [length, nameOf]
+  );
   const namedIds = useMemo(() => new Set(named.map((c) => c.id)), [named]);
 
   // Countdown while running.
@@ -78,29 +86,31 @@ export function LetterCountScreen() {
     if (phase !== 'running' || !length) return;
     const guess = text.trim();
     if (!guess) return;
-    const result = judgeLengthGuess(guess, length, namedIds, resolver);
+    const result = judgeLengthGuess(guess, length, namedIds, resolver, nameOf);
     setText('');
     switch (result.status) {
       case 'correct': {
         const next = [result.country, ...named];
         setNamed(next);
-        setMessage({ ok: true, text: t('games.lengths.correct', { name: result.country.name }) });
+        setMessage({ ok: true, text: t('games.lengths.correct', { name: nameOf(result.country) }) });
         // Cleared the whole set — end early with a win rather than idle time.
         if (next.length >= answerSet.length) setPhase('done');
         break;
       }
       case 'duplicate':
-        setMessage({ ok: false, text: t('games.lengths.duplicate', { name: result.country.name }) });
+        setMessage({ ok: false, text: t('games.lengths.duplicate', { name: nameOf(result.country) }) });
         break;
       case 'wrong-length':
         setMessage({
           ok: false,
           text:
             result.reason === 'multi-word'
-              ? t('games.lengths.multiWord', { name: result.country.name })
+              ? t('games.lengths.multiWord', { name: nameOf(result.country) })
               : t('games.lengths.wrongLength', {
-                  name: result.country.name,
-                  label: t('games.lengths.lettersLabel', { count: countryLetterCount(result.country) }),
+                  name: nameOf(result.country),
+                  label: t('games.lengths.lettersLabel', {
+                    count: countryLetterCount(result.country, nameOf),
+                  }),
                   length,
                 }),
         });
@@ -108,7 +118,7 @@ export function LetterCountScreen() {
       default:
         setMessage({ ok: false, text: t('games.lengths.unknown') });
     }
-  }, [phase, length, text, named, namedIds, answerSet.length, resolver, t]);
+  }, [phase, length, text, named, namedIds, answerSet.length, resolver, nameOf, t]);
 
   if (!allowed) {
     return (
@@ -158,7 +168,7 @@ export function LetterCountScreen() {
             <ul className="chip-list">
               {missed.map((c) => (
                 <li key={c.id}>
-                  <span className="chip">{c.name}</span>
+                  <span className="chip">{nameOf(c)}</span>
                 </li>
               ))}
             </ul>
@@ -231,7 +241,7 @@ export function LetterCountScreen() {
         <ul className="chip-list letter-named" aria-label={t('games.lengths.namedListAria')}>
           {named.map((c) => (
             <li key={c.id}>
-              <span className="chip chip--good">{c.name}</span>
+              <span className="chip chip--good">{nameOf(c)}</span>
             </li>
           ))}
         </ul>

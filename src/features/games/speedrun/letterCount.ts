@@ -1,7 +1,9 @@
 import type { Country } from '@/types';
 import { seededShuffle } from '@/lib/game-engine';
 import { countries } from '@/data';
-import { nameLetters, type CountryResolver } from './countryLetters';
+import { nameLetters, type CountryResolver, type NameOf } from './countryLetters';
+
+const englishName: NameOf = (c) => c.name;
 
 /**
  * "Letter Count Blitz" Speed Run — name as many countries as you can whose name has
@@ -16,13 +18,13 @@ import { nameLetters, type CountryResolver } from './countryLetters';
 export { buildResolver, type CountryResolver } from './countryLetters';
 
 /** Whether a country's name is a single word (no spaces or hyphens) — the only answerable kind. */
-export function isSingleWord(country: Country): boolean {
-  return !/[\s-]/.test(country.name);
+export function isSingleWord(country: Country, nameOf: NameOf = englishName): boolean {
+  return !/[\s-]/.test(nameOf(country));
 }
 
 /** The letter count for a single-word name (accents/punctuation stripped, so it's pure a–z). */
-export function countryLetterCount(country: Country): number {
-  return nameLetters(country.name).length;
+export function countryLetterCount(country: Country, nameOf: NameOf = englishName): number {
+  return nameLetters(nameOf(country)).length;
 }
 
 /**
@@ -35,17 +37,23 @@ const MIN_FOR_LENGTH = 6;
 /** Every active, single-word country whose name has exactly `len` letters (the round's answer set). */
 export function countriesForLength(
   len: number,
-  source: readonly Country[] = countries
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
 ): Country[] {
-  return source.filter((c) => c.active && isSingleWord(c) && countryLetterCount(c) === len);
+  return source.filter(
+    (c) => c.active && isSingleWord(c, nameOf) && countryLetterCount(c, nameOf) === len
+  );
 }
 
 /** Letter counts that have at least the minimum number of one-word countries, ascending. */
-export function playableLengths(source: readonly Country[] = countries): number[] {
+export function playableLengths(
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
+): number[] {
   const counts = new Map<number, number>();
   for (const c of source) {
-    if (!c.active || !isSingleWord(c)) continue;
-    const n = countryLetterCount(c);
+    if (!c.active || !isSingleWord(c, nameOf)) continue;
+    const n = countryLetterCount(c, nameOf);
     counts.set(n, (counts.get(n) ?? 0) + 1);
   }
   return [...counts.entries()]
@@ -55,8 +63,12 @@ export function playableLengths(source: readonly Country[] = countries): number[
 }
 
 /** Pick a playable length deterministically from a seed (undefined only if none qualify). */
-export function pickLength(seed: string, source: readonly Country[] = countries): number | undefined {
-  return seededShuffle(playableLengths(source), `lengths-${seed}`)[0];
+export function pickLength(
+  seed: string,
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
+): number | undefined {
+  return seededShuffle(playableLengths(source, nameOf), `lengths-${seed}`)[0];
 }
 
 export type LengthOutcome =
@@ -73,12 +85,14 @@ export function judgeLengthGuess(
   typed: string,
   len: number,
   named: ReadonlySet<string>,
-  resolver: CountryResolver
+  resolver: CountryResolver,
+  nameOf: NameOf = englishName
 ): LengthOutcome {
   const country = resolver.resolve(typed);
   if (!country) return { status: 'unknown' };
-  if (!isSingleWord(country)) return { status: 'wrong-length', country, reason: 'multi-word' };
-  if (countryLetterCount(country) !== len) return { status: 'wrong-length', country, reason: 'length' };
+  if (!isSingleWord(country, nameOf)) return { status: 'wrong-length', country, reason: 'multi-word' };
+  if (countryLetterCount(country, nameOf) !== len)
+    return { status: 'wrong-length', country, reason: 'length' };
   if (named.has(country.id)) return { status: 'duplicate', country };
   return { status: 'correct', country };
 }

@@ -6,6 +6,8 @@ import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
 import { useProgress } from '@/app/providers/ProgressProvider';
 import type { Country } from '@/types';
+import { useGeoNames } from '@/i18n/useGeoNames';
+import { localizedCapitalName, localizedCountryName } from '@/i18n/geoNames';
 import { isSpeedRunAllowed } from './age';
 import {
   CAPITAL_LETTERS_SECONDS,
@@ -21,6 +23,9 @@ type Phase = 'ready' | 'running' | 'done';
  *  with a given letter before a two-minute clock runs out. Ages 8+. */
 export function CapitalLettersScreen() {
   const { t } = useTranslation();
+  const { lang } = useGeoNames();
+  const nameOf = useCallback((c: Country) => localizedCountryName(c, lang), [lang]);
+  const capitalOf = useCallback((c: Country) => localizedCapitalName(c, lang), [lang]);
   const { profile } = useProfile();
   const progress = useProgress();
   const allowed = isSpeedRunAllowed(profile?.ageBand);
@@ -33,9 +38,13 @@ export function CapitalLettersScreen() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const recordedRef = useRef(false);
 
-  const resolver = useMemo(() => buildCapitalResolver(), []);
-  const letter = useMemo(() => pickLetter(seed), [seed]);
-  const answerSet = useMemo(() => (letter ? capitalsForLetter(letter) : []), [letter]);
+  // Answer set, letter choice and resolver follow the active-language capital names.
+  const resolver = useMemo(() => buildCapitalResolver(undefined, capitalOf), [capitalOf]);
+  const letter = useMemo(() => pickLetter(seed, undefined, capitalOf), [seed, capitalOf]);
+  const answerSet = useMemo(
+    () => (letter ? capitalsForLetter(letter, undefined, capitalOf) : []),
+    [letter, capitalOf]
+  );
   const namedIds = useMemo(() => new Set(named.map((c) => c.id)), [named]);
 
   // Countdown while running.
@@ -75,7 +84,7 @@ export function CapitalLettersScreen() {
     if (phase !== 'running' || !letter) return;
     const guess = text.trim();
     if (!guess) return;
-    const result = judgeCapitalGuess(guess, letter, namedIds, resolver);
+    const result = judgeCapitalGuess(guess, letter, namedIds, resolver, capitalOf);
     setText('');
     switch (result.status) {
       case 'correct': {
@@ -84,8 +93,8 @@ export function CapitalLettersScreen() {
         setMessage({
           ok: true,
           text: t('games.capitals.correct', {
-            capital: result.country.capital,
-            name: result.country.name,
+            capital: capitalOf(result.country),
+            name: nameOf(result.country),
           }),
         });
         // Cleared the whole set — end early with a win rather than idle time.
@@ -93,13 +102,13 @@ export function CapitalLettersScreen() {
         break;
       }
       case 'duplicate':
-        setMessage({ ok: false, text: t('games.capitals.duplicate', { capital: result.country.capital }) });
+        setMessage({ ok: false, text: t('games.capitals.duplicate', { capital: capitalOf(result.country) }) });
         break;
       case 'wrong-letter':
         setMessage({
           ok: false,
           text: t('games.capitals.wrongLetter', {
-            capital: result.country.capital,
+            capital: capitalOf(result.country),
             letter: letter.toUpperCase(),
           }),
         });
@@ -107,7 +116,7 @@ export function CapitalLettersScreen() {
       default:
         setMessage({ ok: false, text: t('games.capitals.unknown') });
     }
-  }, [phase, letter, text, named, namedIds, answerSet.length, resolver, t]);
+  }, [phase, letter, text, named, namedIds, answerSet.length, resolver, capitalOf, nameOf, t]);
 
   if (!allowed) {
     return (
@@ -158,7 +167,7 @@ export function CapitalLettersScreen() {
               {missed.map((c) => (
                 <li key={c.id}>
                   <span className="chip">
-                    {c.capital} <span className="chip__sub">· {c.name}</span>
+                    {capitalOf(c)} <span className="chip__sub">· {nameOf(c)}</span>
                   </span>
                 </li>
               ))}
@@ -233,7 +242,7 @@ export function CapitalLettersScreen() {
           {named.map((c) => (
             <li key={c.id}>
               <span className="chip chip--good">
-                {c.capital} <span className="chip__sub">· {c.name}</span>
+                {capitalOf(c)} <span className="chip__sub">· {nameOf(c)}</span>
               </span>
             </li>
           ))}

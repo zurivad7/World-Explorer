@@ -31,14 +31,27 @@ export const LETTER_RULES: Record<LetterRule, LetterRuleMeta> = {
  */
 const MIN_FOR_RULE: Record<LetterRule, number> = { starts: 2, contains: 6 };
 
+/**
+ * How to read a country's display name for the letter rules. Defaults to the English
+ * dataset name; the screen passes a localized resolver so the game works in the active
+ * language (the answer set and letter matching follow the shown names).
+ */
+export type NameOf = (country: Country) => string;
+const englishName: NameOf = (c) => c.name;
+
 /** A country name reduced to its ascii letters (accents, spaces, punctuation removed). */
 export function nameLetters(name: string): string {
   return normalizeAnswer(name).replace(/[^a-z]/g, '');
 }
 
 /** Whether a country satisfies the rule for `letter` (a single lowercase a–z). */
-export function matchesRule(country: Country, letter: string, rule: LetterRule): boolean {
-  const letters = nameLetters(country.name);
+export function matchesRule(
+  country: Country,
+  letter: string,
+  rule: LetterRule,
+  nameOf: NameOf = englishName
+): boolean {
+  const letters = nameLetters(nameOf(country));
   return rule === 'starts' ? letters.startsWith(letter) : letters.includes(letter);
 }
 
@@ -46,21 +59,23 @@ export function matchesRule(country: Country, letter: string, rule: LetterRule):
 export function countriesForLetter(
   letter: string,
   rule: LetterRule,
-  source: readonly Country[] = countries
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
 ): Country[] {
-  return source.filter((c) => c.active && matchesRule(c, letter, rule));
+  return source.filter((c) => c.active && matchesRule(c, letter, rule, nameOf));
 }
 
 /** Letters a–z that have at least the minimum number of countries for this rule. */
 export function playableLetters(
   rule: LetterRule,
-  source: readonly Country[] = countries
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
 ): string[] {
   const min = MIN_FOR_RULE[rule];
   const out: string[] = [];
   for (let i = 0; i < 26; i++) {
     const letter = String.fromCharCode(97 + i);
-    if (countriesForLetter(letter, rule, source).length >= min) out.push(letter);
+    if (countriesForLetter(letter, rule, source, nameOf).length >= min) out.push(letter);
   }
   return out;
 }
@@ -69,9 +84,10 @@ export function playableLetters(
 export function pickLetter(
   rule: LetterRule,
   seed: string,
-  source: readonly Country[] = countries
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
 ): string | undefined {
-  return seededShuffle(playableLetters(rule, source), `letters-${rule}-${seed}`)[0];
+  return seededShuffle(playableLetters(rule, source, nameOf), `letters-${rule}-${seed}`)[0];
 }
 
 /**
@@ -106,18 +122,26 @@ export interface CountryResolver {
  * variant, and the authored aliases. Match is exact on the normalised forms — never a
  * substring — so a short word can't accidentally match many countries.
  */
-export function buildResolver(source: readonly Country[] = countries): CountryResolver {
+export function buildResolver(
+  source: readonly Country[] = countries,
+  nameOf: NameOf = englishName
+): CountryResolver {
   const byKey = new Map<string, Country>();
   const add = (key: string, c: Country): void => {
     const k = normalizeAnswer(key);
     if (k && !byKey.has(k)) byKey.set(k, c);
   };
-  for (const c of source) {
-    if (!c.active) continue;
-    const norm = normalizeAnswer(c.name);
+  const addName = (name: string, c: Country): void => {
+    const norm = normalizeAnswer(name);
     add(norm, c);
     add(norm.replace(/\band\b/g, ' '), c); // "antigua and barbuda" → "antigua barbuda"
     add(norm.replace(/\bsaint\b/g, 'st'), c); // "saint lucia" → "st lucia"
+  };
+  for (const c of source) {
+    if (!c.active) continue;
+    // Register the localized name and the English name, so typing either resolves.
+    addName(nameOf(c), c);
+    addName(c.name, c);
     for (const alias of ALIASES[c.id] ?? []) add(alias, c);
   }
   return {
@@ -140,11 +164,12 @@ export function judgeGuess(
   letter: string,
   rule: LetterRule,
   named: ReadonlySet<string>,
-  resolver: CountryResolver
+  resolver: CountryResolver,
+  nameOf: NameOf = englishName
 ): GuessOutcome {
   const country = resolver.resolve(typed);
   if (!country) return { status: 'unknown' };
-  if (!matchesRule(country, letter, rule)) return { status: 'wrong-letter', country };
+  if (!matchesRule(country, letter, rule, nameOf)) return { status: 'wrong-letter', country };
   if (named.has(country.id)) return { status: 'duplicate', country };
   return { status: 'correct', country };
 }
