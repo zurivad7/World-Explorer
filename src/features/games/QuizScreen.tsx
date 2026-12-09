@@ -23,6 +23,7 @@ import {
 } from '@/lib/game-engine';
 import type { Question } from '@/types';
 import { useGeoNames } from '@/i18n/useGeoNames';
+import { renderPrompt } from './promptText';
 import { getGameModeMeta } from './gameModes';
 import { WAGER_TIERS, scoreBet } from './bet';
 import {
@@ -44,24 +45,28 @@ const DAILY = 'daily';
 function labelForOption(
   question: Question,
   option: string,
-  nameOf: (id: string) => string
+  nameOf: (id: string) => string,
+  continentOf: (name: string) => string
 ): string {
   const kind = optionKind(question);
   if (kind === 'country-name' || kind === 'country-flag') {
     return nameOf(option);
   }
   if (kind === 'colours') return option.split('-').join(', ');
+  // Continent Challenge options are continent names — localize them.
+  if (question.type === 'continent-challenge') return continentOf(option);
   return option;
 }
 
 export function QuizScreen() {
   const { t } = useTranslation();
-  const { countryName } = useGeoNames();
+  const { countryName, lang } = useGeoNames();
   // Resolve a country id to its localized name for option labels/subjects.
   const nameOf = (id: string): string => {
     const c = getCountryById(id);
     return c ? countryName(c) : id;
   };
+  const continentOf = (continent: string): string => t(`geo.continents.${continent}`, continent);
   const { mode, countryId } = useParams<{ mode: string; countryId: string }>();
   const { profile } = useProfile();
   const progress = useProgress();
@@ -268,6 +273,7 @@ export function QuizScreen() {
 
   if (!question) return null;
 
+  const promptText = renderPrompt(question, t, lang);
   const total = session.questions.length;
   const number = session.index + 1;
   const kind = optionKind(question);
@@ -341,12 +347,12 @@ export function QuizScreen() {
         </ul>
       ) : null}
 
-      <p className="quiz-prompt">{question.prompt}</p>
+      <p className="quiz-prompt">{promptText}</p>
 
       {isMapQuestion(question) ? (
         <>
           <LazyWorldMap
-            ariaLabel={question.prompt}
+            ariaLabel={promptText}
             onSelectCountry={(id) => choose(id)}
             className="world-map--explore"
             {...(feedback
@@ -390,10 +396,10 @@ export function QuizScreen() {
                 className={multiOptionClass(option)}
                 disabled={Boolean(feedback)}
                 aria-pressed={selected.has(option)}
-                aria-label={labelForOption(question, option, nameOf)}
+                aria-label={labelForOption(question, option, nameOf, continentOf)}
                 onClick={() => toggleSelected(option)}
               >
-                {labelForOption(question, option, nameOf)}
+                {labelForOption(question, option, nameOf, continentOf)}
               </button>
             ))}
           </div>
@@ -418,13 +424,13 @@ export function QuizScreen() {
               type="button"
               className={optionClass(option)}
               disabled={Boolean(feedback) || betLocked}
-              aria-label={labelForOption(question, option, nameOf)}
+              aria-label={labelForOption(question, option, nameOf, continentOf)}
               onClick={() => choose(option)}
             >
               {kind === 'country-flag' ? (
                 <img
                   src={assetUrl(getCountryById(option)?.flagAsset ?? '')}
-                  alt={labelForOption(question, option, nameOf)}
+                  alt={labelForOption(question, option, nameOf, continentOf)}
                   width={96}
                   height={72}
                 />
@@ -439,7 +445,7 @@ export function QuizScreen() {
                   ))}
                 </span>
               ) : (
-                labelForOption(question, option, nameOf)
+                labelForOption(question, option, nameOf, continentOf)
               )}
             </button>
           ))}

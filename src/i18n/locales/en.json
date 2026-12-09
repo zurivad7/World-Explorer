@@ -322,5 +322,31 @@
       "Western Asia": "Western Asia",
       "Western Europe": "Western Europe"
     }
+  },
+  "quizgen": {
+    "prompt": {
+      "closest": "Which of these countries is closest to {{name}}?",
+      "borderBattle": "Which of these countries share a border with {{name}}? Pick all that apply.",
+      "meetNeighbours": "Which country shares a border with both of these?",
+      "oddOneOut": "Three of these belong together. Which is the odd one out?",
+      "findLie": "Two of these facts about {{name}} are true and one is false. Which one is the lie?",
+      "inCommon": "What do these three countries have in common?",
+      "flagToCountry": "Which country does this flag belong to?",
+      "countryToFlag": "Which flag belongs to {{name}}?",
+      "countryToCapital": "What is the capital of {{name}}?",
+      "capitalToCountry": "{{capital}} is the capital of which country?",
+      "continent": "Which continent is {{name}} in?",
+      "findIt": "Find {{name}}.",
+      "shape": "Which country has this shape?",
+      "gtkLanguage": "Which language do people speak in {{name}}?",
+      "gtkCurrency": "What money do people use in {{name}}?",
+      "gtkPhone": "What is the phone dialing code for {{name}}?",
+      "gtkInternet": "Which internet address ending belongs to {{name}}?",
+      "flagBuilder": "Put the colours in the right order to build the flag of {{name}} ({{orientation}})."
+    },
+    "orientation": {
+      "horizontal": "horizontal",
+      "vertical": "vertical"
+    }
   }
 }

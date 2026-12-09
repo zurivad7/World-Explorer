@@ -322,5 +322,31 @@
       "Western Asia": "West-Azië",
       "Western Europe": "West-Europa"
     }
+  },
+  "quizgen": {
+    "prompt": {
+      "closest": "Welk van deze landen ligt het dichtst bij {{name}}?",
+      "borderBattle": "Welke van deze landen grenzen aan {{name}}? Kies alle juiste.",
+      "meetNeighbours": "Welk land deelt een grens met allebei deze landen?",
+      "oddOneOut": "Drie horen bij elkaar. Welke is de vreemde eend?",
+      "findLie": "Twee van deze feiten over {{name}} zijn waar en één is onwaar. Welke is de leugen?",
+      "inCommon": "Wat hebben deze drie landen gemeen?",
+      "flagToCountry": "Bij welk land hoort deze vlag?",
+      "countryToFlag": "Welke vlag hoort bij {{name}}?",
+      "countryToCapital": "Wat is de hoofdstad van {{name}}?",
+      "capitalToCountry": "{{capital}} is de hoofdstad van welk land?",
+      "continent": "In welk werelddeel ligt {{name}}?",
+      "findIt": "Vind {{name}}.",
+      "shape": "Welk land heeft deze vorm?",
+      "gtkLanguage": "Welke taal spreekt men in {{name}}?",
+      "gtkCurrency": "Welk geld gebruikt men in {{name}}?",
+      "gtkPhone": "Wat is het landnummer van {{name}}?",
+      "gtkInternet": "Welke internetuitgang hoort bij {{name}}?",
+      "flagBuilder": "Zet de kleuren in de juiste volgorde om de vlag van {{name}} te bouwen ({{orientation}})."
+    },
+    "orientation": {
+      "horizontal": "horizontaal",
+      "vertical": "verticaal"
+    }
   }
 }

@@ -100,6 +100,11 @@ test('Quiz gameplay chrome is translated to Dutch', async ({ page }) => {
   // The quiz progress label is translated ("Vraag 1 van …").
   await expect(page.getByText(/vraag 1 van/i)).toBeVisible();
 
+  // The generated question prompt itself is rendered in Dutch. Capital Challenge mixes
+  // "Wat is de hoofdstad van X?" and "X is de hoofdstad van welk land?" — both contain
+  // the Dutch word "hoofdstad" (the English prompts say "capital").
+  await expect(page.locator('.quiz-prompt')).toContainText(/hoofdstad/i);
+
   // Answering shows translated feedback and a translated advance button.
   await page.locator('.quiz-options .quiz-option').first().click();
   await expect(page.getByRole('status')).toBeVisible();

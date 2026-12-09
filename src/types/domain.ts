@@ -168,6 +168,15 @@ export interface Question {
   ageBands: AgeBand[];
   topic: Topic;
   prompt: string;
+  /**
+   * Stable template key for the prompt (i18n). Lets the UI render the prompt in the
+   * active language from `quizgen.*` templates + the localized country name, with the
+   * baked English `prompt` as the fallback. Absent ⇒ render the English `prompt` as-is
+   * (e.g. Geography Detective, whose prompt embeds free-text clues).
+   */
+  promptId?: string;
+  /** Extra non-country interpolation values for the prompt template (e.g. flag orientation). */
+  promptVars?: Record<string, string>;
   options: string[];
   correctAnswer: string;
   explanation: string;
