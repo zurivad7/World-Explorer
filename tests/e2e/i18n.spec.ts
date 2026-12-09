@@ -43,9 +43,9 @@ test('Home page has a language picker that switches the app to Dutch', async ({ 
   await page.getByRole('button', { name: /8–10/i }).click();
   await page.getByRole('button', { name: /start exploring/i }).click();
 
-  // Home is English and shows the language picker.
+  // Home is English and shows its own (in-body) language picker.
   await expect(page.getByRole('heading', { name: /welcome/i })).toBeVisible();
-  const picker = page.getByLabel(/language/i);
+  const picker = page.getByRole('main').getByLabel(/language/i);
   await expect(picker).toBeVisible();
 
   // Switching to Dutch from Home translates the home tiles in place…
@@ -55,4 +55,28 @@ test('Home page has a language picker that switches the app to Dutch', async ({ 
   // …and persists across a reload.
   await page.reload();
   await expect(page.getByRole('link', { name: /ontdek de wereld/i })).toBeVisible();
+});
+
+test('Global header language picker switches the app from any screen', async ({ page }) => {
+  // Onboard in English and land on Home.
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  // The header (banner) carries its own compact picker, present on every screen.
+  const headerPicker = page.getByRole('banner').getByLabel(/language/i);
+  await expect(headerPicker).toBeVisible();
+
+  // Switching it to Dutch translates the app shell (nav) in place…
+  await headerPicker.selectOption('nl');
+  await expect(
+    page.getByRole('navigation', { name: /primary/i }).getByRole('link', { name: 'Instellingen' })
+  ).toBeVisible();
+
+  // …and the header picker stays available on another screen, still set to Dutch.
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Instellingen' })
+    .click();
+  await expect(page.getByRole('banner').getByLabel(/taal|language/i)).toHaveValue('nl');
 });
