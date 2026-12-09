@@ -46,10 +46,10 @@ A quality pass after the rapid Phase-A game additions.
 Multi-language support. English stays the default and is unchanged; Dutch (`nl`) is
 opt-in. This covers the **infrastructure**, the app shell and first-run journey, the
 language pickers (onboarding, settings, Home, and a compact one in the global header),
-the **in-game and gameplay screens**, the **country detail and map screens**, and — most
-recently — the **data/content phase for country and capital names** (all 194, translated
-for display). The only user-facing copy still English is the *generated quiz content*
-(the question prompts/explanations), deferred to a content phase (below).
+the **in-game and gameplay screens**, the **country detail and map screens**, the
+**country and capital names** (all 194), and — most recently — the **generated question
+prompts**. The user-facing copy still English is the question **explanations** (and the
+Geography Detective prompt's free-text clues), deferred below.
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -105,13 +105,22 @@ for display). The only user-facing copy still English is the *generated quiz con
   and the timed Speed Run deck. The two typed Speed Runs (Capital/Neighbours Blitz) accept
   **either** the English or the Dutch answer. Guarded by `tests/unit/i18n/geoNames.test.ts`
   (every active id has a non-empty Dutch name + capital; no stray ids; fallback behaviour).
-- **Deferred to later phases.** (1) Generated quiz prompts/explanations — translate the
-  ~50 generator templates and regenerate, not the 3k output strings. (2) The three
+- **Generated question prompts (content phase).** The generator stamps each question with
+  a stable `promptId` (and `promptVars` for the flag-builder orientation); the committed
+  bank was regenerated to carry them. `renderPrompt()`
+  ([`src/features/games/promptText.ts`](src/features/games/promptText.ts)) rebuilds the
+  prompt at render time from `quizgen.prompt.*` templates + the localized country/capital
+  name, with the baked English `prompt` as the fallback (so English is byte-identical and
+  Geography Detective — no `promptId`, free-text clues — stays English). Continent Challenge
+  options are localized via `geo.continents`. 18 of the 19 prompt templates are covered.
+- **Deferred to later phases.** (1) Question **explanations** — shown after answering; many
+  embed templated free-text (lie reasons, "in common" truths, odd-one-out reasoning) and
+  multiple specific countries, so they need the same `*Id`+structured-vars treatment plus
+  the underlying authored data (facts, language/currency words). (2) The three
   **letter-composition** Speed Runs (Country Letters, Letter Count Blitz, Capital Letters)
   still operate on English spellings: their answer sets are computed from English letters,
   so they need per-language recomputation and intentionally still show/accept English names
-  (they do **not** use `useGeoNames()`). Everything else now renders country/capital names
-  in the active language.
+  (they do **not** use `useGeoNames()`).
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
@@ -119,9 +128,10 @@ for display). The only user-facing copy still English is the *generated quiz con
   switching/persistence, the Home and header pickers, and that the quiz and Speed Run
   gameplay chrome render in Dutch, and that the map + country detail (incl. translated
   continent/region and localized country/capital names) render in Dutch.
-- **Gate** — typecheck, lint, 213 unit tests, 66 e2e (Chromium + mobile-safari), and the
-  production PWA build all green. (One pre-existing country-quiz e2e flake — the detail
-  route races the profile gate after onboarding — is masked by CI's `retries: 2`.)
+- **Gate** — typecheck, lint, 219 unit tests, `validate:content`, 66 e2e (Chromium +
+  mobile-safari), and the production PWA build all green. (One pre-existing country-quiz
+  e2e flake — the detail route races the profile gate after onboarding — is masked by CI's
+  `retries: 2`.)
 
 ## Deployment & custom domain
 
