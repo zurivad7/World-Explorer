@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -22,6 +23,7 @@ const LETTER_COUNT_SECONDS = 60;
 /** Letter Count Blitz — a Speed Run: name as many one-word countries as you can with an
  *  exact number of letters (5 → India, China, Niger) before the clock runs out. Ages 8+. */
 export function LetterCountScreen() {
+  const { t } = useTranslation();
   const { profile } = useProfile();
   const progress = useProgress();
   const allowed = isSpeedRunAllowed(profile?.ageBand);
@@ -82,34 +84,38 @@ export function LetterCountScreen() {
       case 'correct': {
         const next = [result.country, ...named];
         setNamed(next);
-        setMessage({ ok: true, text: `✓ ${result.country.name}` });
+        setMessage({ ok: true, text: t('games.lengths.correct', { name: result.country.name }) });
         // Cleared the whole set — end early with a win rather than idle time.
         if (next.length >= answerSet.length) setPhase('done');
         break;
       }
       case 'duplicate':
-        setMessage({ ok: false, text: `Already got ${result.country.name}` });
+        setMessage({ ok: false, text: t('games.lengths.duplicate', { name: result.country.name }) });
         break;
       case 'wrong-length':
         setMessage({
           ok: false,
           text:
             result.reason === 'multi-word'
-              ? `${result.country.name} isn’t a one-word name`
-              : `${result.country.name} has ${countLettersLabel(result.country)}, not ${length}`,
+              ? t('games.lengths.multiWord', { name: result.country.name })
+              : t('games.lengths.wrongLength', {
+                  name: result.country.name,
+                  label: t('games.lengths.lettersLabel', { count: countryLetterCount(result.country) }),
+                  length,
+                }),
         });
         break;
       default:
-        setMessage({ ok: false, text: `Hmm — not a country we know` });
+        setMessage({ ok: false, text: t('games.lengths.unknown') });
     }
-  }, [phase, length, text, named, namedIds, answerSet.length, resolver]);
+  }, [phase, length, text, named, namedIds, answerSet.length, resolver, t]);
 
   if (!allowed) {
     return (
-      <Screen title="Letter Count Blitz" subtitle="An extra-fast challenge.">
-        <p className="empty-state">Speed Run is for explorers aged 8 and up.</p>
+      <Screen title={t('games.lengths.title')} subtitle={t('games.common.lockedSubtitle')}>
+        <p className="empty-state">{t('games.common.lockedShort')}</p>
         <Link to={paths.play} className="button">
-          Back to games
+          {t('games.common.backToGames')}
         </Link>
       </Screen>
     );
@@ -117,16 +123,17 @@ export function LetterCountScreen() {
 
   if (phase === 'ready') {
     return (
-      <Screen title="Letter Count Blitz" subtitle="Name as many countries as you can!">
+      <Screen title={t('games.lengths.title')} subtitle={t('games.lengths.subtitleReady')}>
         <p className="speedrun-intro">
-          You’ll get a number — type every <strong>one-word</strong> country whose name has
-          exactly that many letters before time runs out. One minute on the clock.
+          {t('games.lengths.introPre')}
+          <strong>{t('games.lengths.introStrong')}</strong>
+          {t('games.lengths.introPost')}
         </p>
         <button type="button" className="button button--primary" onClick={start}>
-          Start the clock
+          {t('games.common.startClock')}
         </button>
         <Link to={paths.speedRun} className="button">
-          Back
+          {t('games.common.back')}
         </Link>
       </Screen>
     );
@@ -135,16 +142,19 @@ export function LetterCountScreen() {
   if (phase === 'done') {
     const missed = answerSet.filter((c) => !namedIds.has(c.id));
     return (
-      <Screen title="Time!" subtitle={`${length ?? ''}-letter countries complete`}>
+      <Screen
+        title={t('games.common.timeUp')}
+        subtitle={t('games.lengths.completeSubtitle', { length: length ?? '' })}
+      >
         <div className="quiz-summary">
-          <p className="quiz-summary__score">You named {named.length}!</p>
+          <p className="quiz-summary__score">{t('games.common.named', { count: named.length })}</p>
           <p className="quiz-summary__pct">
-            {named.length}/{answerSet.length} countries
+            {t('games.lengths.namedCount', { named: named.length, total: answerSet.length })}
           </p>
         </div>
         {missed.length > 0 ? (
           <>
-            <h2 className="section-heading">Ones you missed</h2>
+            <h2 className="section-heading">{t('games.common.missed')}</h2>
             <ul className="chip-list">
               {missed.map((c) => (
                 <li key={c.id}>
@@ -154,14 +164,14 @@ export function LetterCountScreen() {
             </ul>
           </>
         ) : (
-          <p className="speedrun-intro">🎉 You got them all!</p>
+          <p className="speedrun-intro">{t('games.common.allGot')}</p>
         )}
         <div className="quiz-actions">
           <button type="button" className="button button--primary" onClick={start}>
-            Play again
+            {t('games.common.playAgain')}
           </button>
           <Link to={paths.speedRun} className="button">
-            More Speed Runs
+            {t('games.common.moreSpeedRuns')}
           </Link>
         </div>
       </Screen>
@@ -169,7 +179,7 @@ export function LetterCountScreen() {
   }
 
   return (
-    <Screen title="Letter Count Blitz">
+    <Screen title={t('games.lengths.title')}>
       <div className="speedrun-bar">
         <span className={`speedrun-timer${timeLeft <= 5 ? ' speedrun-timer--low' : ''}`}>
           ⏱️ {timeLeft}s
@@ -181,7 +191,7 @@ export function LetterCountScreen() {
         {length}
       </div>
       <p className="quiz-prompt">
-        One-word countries with exactly <strong>{length}</strong> letters
+        {t('games.lengths.promptPre')} <strong>{length}</strong> {t('games.lengths.promptPost')}
       </p>
 
       <form
@@ -198,13 +208,13 @@ export function LetterCountScreen() {
           autoCorrect="off"
           autoCapitalize="words"
           spellCheck={false}
-          aria-label="Type a country name"
+          aria-label={t('games.common.typeCountryName')}
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoFocus
         />
         <button type="submit" className="button button--primary">
-          Add
+          {t('games.common.add')}
         </button>
       </form>
 
@@ -218,7 +228,7 @@ export function LetterCountScreen() {
       ) : null}
 
       {named.length > 0 ? (
-        <ul className="chip-list letter-named" aria-label="Countries you have named">
+        <ul className="chip-list letter-named" aria-label={t('games.lengths.namedListAria')}>
           {named.map((c) => (
             <li key={c.id}>
               <span className="chip chip--good">{c.name}</span>
@@ -228,10 +238,4 @@ export function LetterCountScreen() {
       ) : null}
     </Screen>
   );
-}
-
-/** "6 letters" / "1 letter" — a small helper so wrong-length feedback reads naturally. */
-function countLettersLabel(country: Country): string {
-  const n = countryLetterCount(country);
-  return `${n} letter${n === 1 ? '' : 's'}`;
 }

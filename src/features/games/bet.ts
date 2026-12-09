@@ -8,6 +8,8 @@
  */
 
 export interface WagerTier {
+  /** Stable i18n key for the tier label (translated at render; `label` is the English default). */
+  key: 'safe' | 'sure' | 'certain';
   points: number;
   label: string;
   icon: string;
@@ -15,9 +17,9 @@ export interface WagerTier {
 
 /** The three confidence levels a player can bet, from cautious to bold. */
 export const WAGER_TIERS: readonly WagerTier[] = [
-  { points: 10, label: 'Safe', icon: '🙂' },
-  { points: 20, label: 'Sure', icon: '😃' },
-  { points: 30, label: 'Certain', icon: '🤩' },
+  { key: 'safe', points: 10, label: 'Safe', icon: '🙂' },
+  { key: 'sure', points: 20, label: 'Sure', icon: '😃' },
+  { key: 'certain', points: 30, label: 'Certain', icon: '🤩' },
 ] as const;
 
 export interface BetOutcome {

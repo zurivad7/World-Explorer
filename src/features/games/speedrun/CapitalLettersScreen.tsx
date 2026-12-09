@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -19,6 +20,7 @@ type Phase = 'ready' | 'running' | 'done';
 /** Capital Letters — a Speed Run: name as many capital cities as you can that start
  *  with a given letter before a two-minute clock runs out. Ages 8+. */
 export function CapitalLettersScreen() {
+  const { t } = useTranslation();
   const { profile } = useProfile();
   const progress = useProgress();
   const allowed = isSpeedRunAllowed(profile?.ageBand);
@@ -79,31 +81,40 @@ export function CapitalLettersScreen() {
       case 'correct': {
         const next = [result.country, ...named];
         setNamed(next);
-        setMessage({ ok: true, text: `✓ ${result.country.capital} (${result.country.name})` });
+        setMessage({
+          ok: true,
+          text: t('games.capitals.correct', {
+            capital: result.country.capital,
+            name: result.country.name,
+          }),
+        });
         // Cleared the whole set — end early with a win rather than idle time.
         if (next.length >= answerSet.length) setPhase('done');
         break;
       }
       case 'duplicate':
-        setMessage({ ok: false, text: `Already got ${result.country.capital}` });
+        setMessage({ ok: false, text: t('games.capitals.duplicate', { capital: result.country.capital }) });
         break;
       case 'wrong-letter':
         setMessage({
           ok: false,
-          text: `${result.country.capital} doesn’t start with ${letter.toUpperCase()}`,
+          text: t('games.capitals.wrongLetter', {
+            capital: result.country.capital,
+            letter: letter.toUpperCase(),
+          }),
         });
         break;
       default:
-        setMessage({ ok: false, text: `Hmm — not a capital we know` });
+        setMessage({ ok: false, text: t('games.capitals.unknown') });
     }
-  }, [phase, letter, text, named, namedIds, answerSet.length, resolver]);
+  }, [phase, letter, text, named, namedIds, answerSet.length, resolver, t]);
 
   if (!allowed) {
     return (
-      <Screen title="Capital Letters" subtitle="An extra-fast challenge.">
-        <p className="empty-state">Speed Run is for explorers aged 8 and up.</p>
+      <Screen title={t('games.capitals.title')} subtitle={t('games.common.lockedSubtitle')}>
+        <p className="empty-state">{t('games.common.lockedShort')}</p>
         <Link to={paths.play} className="button">
-          Back to games
+          {t('games.common.backToGames')}
         </Link>
       </Screen>
     );
@@ -111,16 +122,17 @@ export function CapitalLettersScreen() {
 
   if (phase === 'ready') {
     return (
-      <Screen title="Capital Letters" subtitle="Name as many capital cities as you can!">
+      <Screen title={t('games.capitals.title')} subtitle={t('games.capitals.subtitleReady')}>
         <p className="speedrun-intro">
-          You’ll get a letter — type every <strong>capital city</strong> you can think of that
-          starts with it before time runs out. Two minutes on the clock.
+          {t('games.capitals.introPre')}
+          <strong>{t('games.capitals.introStrong')}</strong>
+          {t('games.capitals.introPost')}
         </p>
         <button type="button" className="button button--primary" onClick={start}>
-          Start the clock
+          {t('games.common.startClock')}
         </button>
         <Link to={paths.speedRun} className="button">
-          Back
+          {t('games.common.back')}
         </Link>
       </Screen>
     );
@@ -129,16 +141,19 @@ export function CapitalLettersScreen() {
   if (phase === 'done') {
     const missed = answerSet.filter((c) => !namedIds.has(c.id));
     return (
-      <Screen title="Time!" subtitle={`Capitals starting with “${letter?.toUpperCase() ?? ''}” complete`}>
+      <Screen
+        title={t('games.common.timeUp')}
+        subtitle={t('games.capitals.completeSubtitle', { letter: letter?.toUpperCase() ?? '' })}
+      >
         <div className="quiz-summary">
-          <p className="quiz-summary__score">You named {named.length}!</p>
+          <p className="quiz-summary__score">{t('games.common.named', { count: named.length })}</p>
           <p className="quiz-summary__pct">
-            {named.length}/{answerSet.length} capitals
+            {t('games.capitals.namedCount', { named: named.length, total: answerSet.length })}
           </p>
         </div>
         {missed.length > 0 ? (
           <>
-            <h2 className="section-heading">Ones you missed</h2>
+            <h2 className="section-heading">{t('games.common.missed')}</h2>
             <ul className="chip-list">
               {missed.map((c) => (
                 <li key={c.id}>
@@ -150,14 +165,14 @@ export function CapitalLettersScreen() {
             </ul>
           </>
         ) : (
-          <p className="speedrun-intro">🎉 You got them all!</p>
+          <p className="speedrun-intro">{t('games.common.allGot')}</p>
         )}
         <div className="quiz-actions">
           <button type="button" className="button button--primary" onClick={start}>
-            Play again
+            {t('games.common.playAgain')}
           </button>
           <Link to={paths.speedRun} className="button">
-            More Speed Runs
+            {t('games.common.moreSpeedRuns')}
           </Link>
         </div>
       </Screen>
@@ -165,7 +180,7 @@ export function CapitalLettersScreen() {
   }
 
   return (
-    <Screen title="Capital Letters">
+    <Screen title={t('games.capitals.title')}>
       <div className="speedrun-bar">
         <span className={`speedrun-timer${timeLeft <= 10 ? ' speedrun-timer--low' : ''}`}>
           ⏱️ {timeLeft}s
@@ -177,7 +192,7 @@ export function CapitalLettersScreen() {
         {letter?.toUpperCase()}
       </div>
       <p className="quiz-prompt">
-        Capital cities that start with <strong>{letter?.toUpperCase()}</strong>
+        {t('games.capitals.promptStart')} <strong>{letter?.toUpperCase()}</strong>
       </p>
 
       <form
@@ -194,13 +209,13 @@ export function CapitalLettersScreen() {
           autoCorrect="off"
           autoCapitalize="words"
           spellCheck={false}
-          aria-label="Type a capital city"
+          aria-label={t('games.capitals.typeCapitalAria')}
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoFocus
         />
         <button type="submit" className="button button--primary">
-          Add
+          {t('games.common.add')}
         </button>
       </form>
 
@@ -214,7 +229,7 @@ export function CapitalLettersScreen() {
       ) : null}
 
       {named.length > 0 ? (
-        <ul className="chip-list letter-named" aria-label="Capitals you have named">
+        <ul className="chip-list letter-named" aria-label={t('games.capitals.namedListAria')}>
           {named.map((c) => (
             <li key={c.id}>
               <span className="chip chip--good">

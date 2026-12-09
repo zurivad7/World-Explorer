@@ -34,9 +34,26 @@ describe('i18n locale resources', () => {
     expect(empties).toEqual([]);
   });
 
-  it('interpolation placeholders match between English and Dutch', () => {
-    // e.g. home.welcomeBack uses {{name}} in both.
+  it('interpolation placeholders match between English and Dutch for every key', () => {
+    // e.g. home.welcomeBack uses {{name}} in both; games.quiz.score uses {{correct}}/{{total}}.
     const placeholders = (s: string) => (s.match(/\{\{[^}]+\}\}/g) ?? []).sort();
-    expect(placeholders(nl.home.welcomeBack)).toEqual(placeholders(en.home.welcomeBack));
+    const leaf = (obj: unknown, path: string): string => {
+      const parts = path.split('.');
+      let cur: unknown = obj;
+      for (const p of parts) cur = (cur as Record<string, unknown>)[p];
+      return cur as string;
+    };
+    const mismatches: string[] = [];
+    for (const path of enKeys) {
+      const e = leaf(en, path);
+      const n = leaf(nl, path);
+      if (typeof e !== 'string' || typeof n !== 'string') continue;
+      const ep = placeholders(e);
+      const np = placeholders(n);
+      if (JSON.stringify(ep) !== JSON.stringify(np)) {
+        mismatches.push(`${path}: en[${ep.join(',')}] vs nl[${np.join(',')}]`);
+      }
+    }
+    expect(mismatches).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -49,6 +50,7 @@ function labelForOption(question: Question, option: string): string {
 }
 
 export function QuizScreen() {
+  const { t } = useTranslation();
   const { mode, countryId } = useParams<{ mode: string; countryId: string }>();
   const { profile } = useProfile();
   const progress = useProgress();
@@ -177,28 +179,33 @@ export function QuizScreen() {
 
   if (!valid) {
     return (
-      <Screen title="Game not found">
+      <Screen title={t('games.quiz.notFound')}>
         <Link to={paths.play} className="button">
-          Back to games
+          {t('games.common.backToGames')}
         </Link>
       </Screen>
     );
   }
 
   const title = isCountry
-    ? `${country?.name ?? 'Country'} Quiz`
+    ? t('games.quiz.countryQuiz', { name: country?.name ?? t('games.quiz.countryFallback') })
     : isDaily
-      ? 'Daily Challenge'
-      : (meta?.title ?? 'Quiz');
+      ? t('games.quiz.daily')
+      : meta
+        ? t(`games.modes.${meta.mode}.title`, meta.title)
+        : t('games.quiz.fallbackTitle');
 
   // A country quiz returns to that country's page; everything else to the Game Hub.
   const backTo = isCountry && country ? paths.country(country.id) : paths.play;
-  const backLabel = isCountry && country ? `Back to ${country.name}` : 'Back to games';
+  const backLabel =
+    isCountry && country
+      ? t('games.quiz.backToCountry', { name: country.name })
+      : t('games.common.backToGames');
 
   if (!built) {
     return (
       <Screen title={title}>
-        <p className="loading">Getting your questions ready…</p>
+        <p className="loading">{t('games.quiz.loading')}</p>
       </Screen>
     );
   }
@@ -206,7 +213,7 @@ export function QuizScreen() {
   if (session.questions.length === 0) {
     return (
       <Screen title={title}>
-        <p className="empty-state">No questions available yet for this game.</p>
+        <p className="empty-state">{t('games.quiz.noQuestions')}</p>
         <Link to={backTo} className="button">
           {backLabel}
         </Link>
@@ -218,27 +225,27 @@ export function QuizScreen() {
     const summary = sessionSummary(session);
     const pct = Math.round(summary.accuracy * 100);
     return (
-      <Screen title="Great exploring!" subtitle={`${title} complete`}>
+      <Screen title={t('games.quiz.resultsTitle')} subtitle={t('games.quiz.complete', { title })}>
         <div className="quiz-summary">
           {isBet ? (
             <>
-              <p className="quiz-summary__score">You scored {points} points!</p>
+              <p className="quiz-summary__score">{t('games.quiz.scoreBet', { points })}</p>
               <p className="quiz-summary__pct">
-                {summary.correct} of {summary.total} right
+                {t('games.quiz.betRight', { correct: summary.correct, total: summary.total })}
               </p>
             </>
           ) : (
             <>
               <p className="quiz-summary__score">
-                You got {summary.correct} out of {summary.total}!
+                {t('games.quiz.score', { correct: summary.correct, total: summary.total })}
               </p>
-              <p className="quiz-summary__pct">{pct}%</p>
+              <p className="quiz-summary__pct">{t('games.quiz.pct', { pct })}</p>
             </>
           )}
         </div>
         <div className="quiz-actions">
           <button type="button" className="button button--primary" onClick={playAgain}>
-            Play again
+            {t('games.common.playAgain')}
           </button>
           <Link to={backTo} className="button">
             {backLabel}
@@ -277,19 +284,24 @@ export function QuizScreen() {
 
   return (
     <Screen title={title}>
-      <div className="quiz-progress" aria-label={`Question ${number} of ${total}`}>
+      <div
+        className="quiz-progress"
+        aria-label={t('games.quiz.questionOf', { number, total })}
+      >
         <div className="quiz-progress__bar" style={{ width: `${(number / total) * 100}%` }} />
       </div>
       <p className="quiz-progress__label">
-        Question {number} of {total}
-        {isBet ? <span className="quiz-points"> · ⭐ {points} points</span> : null}
+        {t('games.quiz.questionOf', { number, total })}
+        {isBet ? (
+          <span className="quiz-points"> · ⭐ {t('games.quiz.points', { points })}</span>
+        ) : null}
       </p>
 
       {promptShowsFlag(question) && question.countryId ? (
         <img
           className="quiz-prompt-flag"
           src={assetUrl(getCountryById(question.countryId)?.flagAsset ?? '')}
-          alt="Flag to identify"
+          alt={t('games.quiz.flagToIdentify')}
           width={160}
           height={120}
         />
@@ -300,14 +312,14 @@ export function QuizScreen() {
       ) : null}
 
       {question.subjectIds && question.subjectIds.length > 0 ? (
-        <ul className="quiz-subjects" aria-label="Countries in this question">
+        <ul className="quiz-subjects" aria-label={t('games.quiz.countriesInQuestion')}>
           {question.subjectIds.map((id) => {
             const subject = getCountryById(id);
             return (
               <li key={id} className="quiz-subject">
                 <img
                   src={assetUrl(subject?.flagAsset ?? '')}
-                  alt={`Flag of ${subject?.name ?? id}`}
+                  alt={t('games.quiz.flagOf', { name: subject?.name ?? id })}
                   width={72}
                   height={54}
                 />
@@ -330,13 +342,13 @@ export function QuizScreen() {
               ? { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
               : {})}
           />
-          <p className="map-hint">Tap the country on the map, or use the buttons below.</p>
+          <p className="map-hint">{t('games.quiz.mapHint')}</p>
         </>
       ) : null}
 
       {isBet && !feedback ? (
         <div className="wager">
-          <p className="wager__label">How sure are you? Bet your points!</p>
+          <p className="wager__label">{t('games.quiz.wagerPrompt')}</p>
           <div className="wager__tiers">
             {WAGER_TIERS.map((tier) => (
               <button
@@ -349,8 +361,8 @@ export function QuizScreen() {
                 <span className="wager__icon" aria-hidden="true">
                   {tier.icon}
                 </span>
-                <span className="wager__tier-label">{tier.label}</span>
-                <span className="wager__points">{tier.points} pts</span>
+                <span className="wager__tier-label">{t(`games.wager.${tier.key}`, tier.label)}</span>
+                <span className="wager__points">{t('games.quiz.pts', { points: tier.points })}</span>
               </button>
             ))}
           </div>
@@ -381,7 +393,7 @@ export function QuizScreen() {
               disabled={selected.size === 0}
               onClick={() => choose(encodeSelection(selected))}
             >
-              Check answer
+              {t('games.quiz.checkAnswer')}
             </button>
           ) : null}
         </>
@@ -429,16 +441,16 @@ export function QuizScreen() {
           role="status"
         >
           <p className="quiz-feedback__headline">
-            {feedback.result.correct ? '✅ Correct!' : '💡 Good try!'}
+            {feedback.result.correct ? t('games.quiz.correct') : t('games.quiz.goodTry')}
           </p>
           {isBet && betDelta !== null ? (
             <p className="quiz-feedback__points">
-              {betDelta >= 0 ? `+${betDelta}` : betDelta} points
+              {t('games.quiz.points', { points: betDelta >= 0 ? `+${betDelta}` : betDelta })}
             </p>
           ) : null}
           <p className="quiz-feedback__explanation">{feedback.result.explanation}</p>
           <button type="button" className="button button--primary" onClick={goNext}>
-            {number >= total ? 'See results' : 'Next'}
+            {number >= total ? t('games.quiz.seeResults') : t('games.quiz.next')}
           </button>
         </div>
       ) : null}
