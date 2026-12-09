@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { SpeakButton } from '@/components/SpeakButton';
 import { paths } from '@/app/routes';
@@ -9,18 +10,24 @@ import { formatLatLng } from './format';
 
 /** S04 Country Detail — flag, capital, continent, region, neighbours, facts (PRD §8, §13). */
 export function CountryDetailScreen() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const country = id ? getCountryById(id) : undefined;
 
   if (!country) {
     return (
-      <Screen title="Country not found">
+      <Screen title={t('country.notFound')}>
         <Link to={paths.map} className="button">
-          Back to the map
+          {t('country.backToMap')}
         </Link>
       </Screen>
     );
   }
+
+  // Continent/region are a small, closed geographic vocabulary — translated with the
+  // English value as the fallback (quiz content and country names stay a later phase).
+  const continentLabel = t(`geo.continents.${country.continent}`, country.continent);
+  const regionLabel = t(`geo.regions.${country.region}`, country.region);
 
   const neighbours = country.neighbours
     .map((n) => getCountryById(n))
@@ -30,48 +37,48 @@ export function CountryDetailScreen() {
   const goodToKnow: { label: string; value: string }[] = [];
   if (country.currency) {
     goodToKnow.push({
-      label: 'Money',
+      label: t('country.facts.money'),
       value: country.currency.symbol
         ? `${country.currency.name} (${country.currency.symbol})`
         : country.currency.name,
     });
   }
   if (country.languages.length > 0) {
-    goodToKnow.push({ label: 'Language', value: country.languages.join(', ') });
+    goodToKnow.push({ label: t('country.facts.language'), value: country.languages.join(', ') });
   }
   if (country.area > 0) {
-    goodToKnow.push({ label: 'Land size', value: `${country.area.toLocaleString('en')} km²` });
+    goodToKnow.push({ label: t('country.facts.landSize'), value: `${country.area.toLocaleString('en')} km²` });
   }
   goodToKnow.push({
-    label: 'Sea coast',
-    value: country.landlocked ? 'Landlocked — no coast' : 'Yes, it has a coast',
+    label: t('country.facts.seaCoast'),
+    value: country.landlocked ? t('country.facts.landlocked') : t('country.facts.hasCoast'),
   });
   if (country.notableRiver) {
-    goodToKnow.push({ label: 'Major river', value: country.notableRiver });
+    goodToKnow.push({ label: t('country.facts.majorRiver'), value: country.notableRiver });
   }
   if (country.callingCode) {
-    goodToKnow.push({ label: 'Phone code', value: country.callingCode });
+    goodToKnow.push({ label: t('country.facts.phoneCode'), value: country.callingCode });
   }
   if (country.tld) {
-    goodToKnow.push({ label: 'Internet ending', value: country.tld });
+    goodToKnow.push({ label: t('country.facts.internetEnding'), value: country.tld });
   }
   if (country.demonym) {
-    goodToKnow.push({ label: 'People are called', value: country.demonym });
+    goodToKnow.push({ label: t('country.facts.peopleCalled'), value: country.demonym });
   }
   if (country.latlng) {
-    goodToKnow.push({ label: 'Latitude & longitude', value: formatLatLng(country.latlng) });
+    goodToKnow.push({ label: t('country.facts.latLng'), value: formatLatLng(country.latlng) });
   }
 
   return (
     <Screen
       title={country.name}
-      subtitle={`${country.continent} • ${country.region}`}
+      subtitle={`${continentLabel} • ${regionLabel}`}
       titleAction={<SpeakButton text={country.name} />}
     >
       <img
         className="country-flag"
         src={assetUrl(country.flagAsset)}
-        alt={`Flag of ${country.name}`}
+        alt={t('country.flagOf', { name: country.name })}
         width={120}
         height={90}
         loading="lazy"
@@ -80,14 +87,14 @@ export function CountryDetailScreen() {
       <LazyWorldMap
         focusId={country.id}
         highlightedIds={new Set([country.id])}
-        ariaLabel={`Map showing where ${country.name} is`}
+        ariaLabel={t('country.mapAria', { name: country.name })}
         className="world-map--detail"
         {...(country.latlng ? { markerLatLng: country.latlng } : {})}
       />
 
       <dl className="detail-list">
         <div className="detail-list__row">
-          <dt>Capital</dt>
+          <dt>{t('country.capital')}</dt>
           <dd>
             <span className="detail-list__value-with-audio">
               {country.capital}
@@ -96,18 +103,18 @@ export function CountryDetailScreen() {
           </dd>
         </div>
         <div className="detail-list__row">
-          <dt>Continent</dt>
-          <dd>{country.continent}</dd>
+          <dt>{t('country.continent')}</dt>
+          <dd>{continentLabel}</dd>
         </div>
         <div className="detail-list__row">
-          <dt>Region</dt>
-          <dd>{country.region}</dd>
+          <dt>{t('country.region')}</dt>
+          <dd>{regionLabel}</dd>
         </div>
       </dl>
 
       {country.capitalNote ? <p className="detail-note">ℹ️ {country.capitalNote}</p> : null}
 
-      <h2 className="section-heading">Good to know</h2>
+      <h2 className="section-heading">{t('country.goodToKnow')}</h2>
       <dl className="detail-list">
         {goodToKnow.map((row) => (
           <div key={row.label} className="detail-list__row">
@@ -119,7 +126,7 @@ export function CountryDetailScreen() {
 
       {country.facts.length > 0 ? (
         <>
-          <h2 className="section-heading">Did you know?</h2>
+          <h2 className="section-heading">{t('country.didYouKnow')}</h2>
           <ul className="fact-list">
             {country.facts.map((fact) => (
               <li key={fact.text}>{fact.text}</li>
@@ -130,7 +137,7 @@ export function CountryDetailScreen() {
 
       {neighbours.length > 0 ? (
         <>
-          <h2 className="section-heading">Neighbours</h2>
+          <h2 className="section-heading">{t('country.neighbours')}</h2>
           <ul className="chip-list">
             {neighbours.map((n) => (
               <li key={n.id}>
@@ -144,7 +151,7 @@ export function CountryDetailScreen() {
       ) : null}
 
       <Link to={paths.playCountry(country.id)} className="button button--primary">
-        Play this country
+        {t('country.playThisCountry')}
       </Link>
     </Screen>
   );

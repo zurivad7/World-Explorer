@@ -46,9 +46,10 @@ A quality pass after the rapid Phase-A game additions.
 Multi-language support. English stays the default and is unchanged; Dutch (`nl`) is
 opt-in. This covers the **infrastructure**, the app shell and first-run journey, the
 language pickers (onboarding, settings, Home, and a compact one in the global header),
-and — most recently — the **in-game and gameplay screens**. The only user-facing copy
-still English is the *generated quiz content* (prompts/explanations), deferred to a
-content phase (below).
+the **in-game and gameplay screens**, and — most recently — the **country detail and map
+screens** (continent/region names included). The only user-facing copy still English is
+the *generated quiz content* (prompts/explanations) and the *country/capital names*, both
+deferred to a data/content phase (below).
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -90,18 +91,26 @@ content phase (below).
   current language; `migrateProfile` backfills `language: 'en'` + `schemaVersion` onto
   pre-existing v1 profiles non-destructively (applied on read in `getProfile`). On load,
   `ProfileProvider` applies the saved language if it differs from the detected one.
+- **Country detail & map.** `CountryDetailScreen`, `MapScreen` and the map components
+  (`LazyWorldMap` loading text, `WorldMap` error + default aria label) are translated.
+  The small, closed **geographic vocabulary** — the 7 continents and 24 regions — is
+  translated via `geo.continents.*` / `geo.regions.*`, keyed by the English value with it
+  as the `t()` fallback (shown in the continent filter, the country list, and the detail
+  subtitle/rows). The 194 country names + capitals remain English (deferred data vocab).
 - **Deferred to later phases.** Generated quiz prompts/explanations (translate the ~50
   generator templates and regenerate, not the 3k output strings) → a content phase; the
-  structured-data vocabulary (194 country names + capitals, authored facts) → same data
-  phase, which also unblocks the typed letter games in non-English locales. Country
-  detail and the map are the remaining non-game UI surfaces still to translate.
+  remaining structured-data vocabulary (194 country names + capitals, authored facts) →
+  same data phase, which also unblocks the typed letter games in non-English locales.
+  With country detail and the map done, no non-game **UI chrome** surface remains
+  untranslated.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
   matching `{{placeholders}}` on **every** key. `tests/e2e/i18n.spec.ts` verifies Dutch
   switching/persistence, the Home and header pickers, and that the quiz and Speed Run
-  gameplay chrome render in Dutch.
-- **Gate** — typecheck, lint, 206 unit tests, 64 e2e (Chromium + mobile-safari), and the
+  gameplay chrome render in Dutch, and that the map + country detail (incl. translated
+  continent/region) render in Dutch.
+- **Gate** — typecheck, lint, 206 unit tests, 66 e2e (Chromium + mobile-safari), and the
   production PWA build all green.
 
 ## Deployment & custom domain

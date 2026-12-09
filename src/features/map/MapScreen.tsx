@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { countries } from '@/data';
@@ -15,6 +16,7 @@ import { LazyWorldMap } from './LazyWorldMap';
  * data behind it) arrives in Phase 2; basic browsing never depends on tiles.
  */
 export function MapScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { discoveredCountryIds, progressByKey } = useProgress();
   const [continent, setContinent] = useState<Continent | 'all'>('all');
@@ -42,38 +44,36 @@ export function MapScreen() {
   }, [continent, query]);
 
   return (
-    <Screen title="Explore the World" subtitle="Tap a country to learn about it.">
+    <Screen title={t('map.title')} subtitle={t('map.subtitle')}>
       <LazyWorldMap
-        ariaLabel="World map. Tap a country to open its details."
+        ariaLabel={t('map.mapAria')}
         onSelectCountry={(id) => navigate(paths.country(id))}
         discoveredIds={discoveredCountryIds}
         masteredIds={masteredIds}
         className="world-map--explore"
       />
 
-      <p className="map-hint">
-        Tap a country to explore it. Countries you have discovered are highlighted.
-      </p>
+      <p className="map-hint">{t('map.hint')}</p>
 
       <label className="field">
-        <span className="field__label">Search countries</span>
+        <span className="field__label">{t('map.searchLabel')}</span>
         <input
           className="field__input"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Country or capital…"
+          placeholder={t('map.searchPlaceholder')}
         />
       </label>
 
-      <div className="filter-row" role="group" aria-label="Filter by continent">
+      <div className="filter-row" role="group" aria-label={t('map.filterAria')}>
         <button
           type="button"
           className={continent === 'all' ? 'chip chip--selected' : 'chip'}
           aria-pressed={continent === 'all'}
           onClick={() => setContinent('all')}
         >
-          All
+          {t('map.all')}
         </button>
         {usedContinents.map((c) => (
           <button
@@ -83,12 +83,12 @@ export function MapScreen() {
             aria-pressed={continent === c}
             onClick={() => setContinent(c)}
           >
-            {c}
+            {t(`geo.continents.${c}`, c)}
           </button>
         ))}
       </div>
 
-      <p className="result-count">{visible.length} countries</p>
+      <p className="result-count">{t('map.resultCount', { count: visible.length })}</p>
 
       <ul className="country-list">
         {visible.map((c) => (
@@ -103,7 +103,7 @@ export function MapScreen() {
                 loading="lazy"
               />
               <span className="country-list__name">{c.name}</span>
-              <span className="country-list__continent">{c.continent}</span>
+              <span className="country-list__continent">{t(`geo.continents.${c.continent}`, c.continent)}</span>
             </Link>
           </li>
         ))}

@@ -246,5 +246,81 @@
       "wrongLetter": "{{capital}} begint niet met {{letter}}",
       "unknown": "Hmm — geen hoofdstad die we kennen"
     }
+  },
+  "country": {
+    "notFound": "Land niet gevonden",
+    "backToMap": "Terug naar de kaart",
+    "flagOf": "Vlag van {{name}}",
+    "mapAria": "Kaart die laat zien waar {{name}} ligt",
+    "capital": "Hoofdstad",
+    "continent": "Continent",
+    "region": "Regio",
+    "goodToKnow": "Goed om te weten",
+    "didYouKnow": "Wist je dat?",
+    "neighbours": "Buren",
+    "playThisCountry": "Speel dit land",
+    "facts": {
+      "money": "Geld",
+      "language": "Taal",
+      "landSize": "Oppervlakte",
+      "seaCoast": "Zeekust",
+      "landlocked": "Geen kust — ingesloten door land",
+      "hasCoast": "Ja, het heeft een kust",
+      "majorRiver": "Grote rivier",
+      "phoneCode": "Landnummer",
+      "internetEnding": "Internetuitgang",
+      "peopleCalled": "Inwoners heten",
+      "latLng": "Breedte- & lengtegraad"
+    }
+  },
+  "map": {
+    "title": "Ontdek de wereld",
+    "subtitle": "Tik op een land om er meer over te leren.",
+    "mapAria": "Wereldkaart. Tik op een land om de details te openen.",
+    "hint": "Tik op een land om het te ontdekken. Landen die je hebt ontdekt zijn gemarkeerd.",
+    "searchLabel": "Zoek landen",
+    "searchPlaceholder": "Land of hoofdstad…",
+    "filterAria": "Filter op continent",
+    "all": "Alles",
+    "resultCount": "{{count}} landen",
+    "loading": "Kaart laden…",
+    "error": "De kaart kon nu niet laden. Je kunt nog steeds alle andere spellen spelen."
+  },
+  "geo": {
+    "continents": {
+      "Africa": "Afrika",
+      "Antarctica": "Antarctica",
+      "Asia": "Azië",
+      "Europe": "Europa",
+      "North America": "Noord-Amerika",
+      "Oceania": "Oceanië",
+      "South America": "Zuid-Amerika"
+    },
+    "regions": {
+      "Australia and New Zealand": "Australië en Nieuw-Zeeland",
+      "Caribbean": "Caraïben",
+      "Central America": "Midden-Amerika",
+      "Central Asia": "Centraal-Azië",
+      "Central Europe": "Centraal-Europa",
+      "Eastern Africa": "Oost-Afrika",
+      "Eastern Asia": "Oost-Azië",
+      "Eastern Europe": "Oost-Europa",
+      "Melanesia": "Melanesië",
+      "Micronesia": "Micronesië",
+      "Middle Africa": "Midden-Afrika",
+      "North America": "Noord-Amerika",
+      "Northern Africa": "Noord-Afrika",
+      "Northern Europe": "Noord-Europa",
+      "Polynesia": "Polynesië",
+      "South America": "Zuid-Amerika",
+      "South-Eastern Asia": "Zuidoost-Azië",
+      "Southeast Europe": "Zuidoost-Europa",
+      "Southern Africa": "Zuidelijk Afrika",
+      "Southern Asia": "Zuid-Azië",
+      "Southern Europe": "Zuid-Europa",
+      "Western Africa": "West-Afrika",
+      "Western Asia": "West-Azië",
+      "Western Europe": "West-Europa"
+    }
   }
 }
