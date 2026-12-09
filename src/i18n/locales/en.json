@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "play": "Play",
+    "passport": "Passport",
+    "settings": "Settings"
+  },
+  "app": {
+    "brandAria": "World Explorer — go to Home"
+  },
+  "footer": {
+    "prompt": "Have feedback, an idea, or spotted a mistake?",
+    "contact": "Contact Me",
+    "fallback": "Made for curious young explorers."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "onboarding": {
+    "title": "Let's get ready to explore!",
+    "subtitle": "Choose your level so the games are just right.",
+    "ageLegend": "How old are you?",
+    "age": {
+      "5-7": "Ages 5–7",
+      "8-10": "Ages 8–10",
+      "11-13": "Ages 11–13",
+      "expert": "Grown-up (Expert)"
+    },
+    "nicknameLabel": "Nickname (optional)",
+    "nicknamePlaceholder": "Explorer",
+    "safety": "No account, no sign-in, no cookies. We never ask for your name or anything personal, and your progress stays on this device. We only count visits anonymously, so we know how many explorers stop by.",
+    "start": "Start exploring"
+  },
+  "home": {
+    "welcome": "Welcome, Explorer!",
+    "welcomeBack": "Welcome back, {{name}}!",
+    "subtitle": "Explore the world. Discover countries. Earn your passport.",
+    "tiles": {
+      "explore": "Explore World",
+      "play": "Play",
+      "passport": "Passport",
+      "daily": "Daily Challenge"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "sound": "Sound",
+    "reducedMotion": "Reduced motion",
+    "installHeading": "Install on this device",
+    "progressHeading": "Progress",
+    "reset": "Reset all progress",
+    "resetConfirm": "Delete all progress and start over? This cannot be undone.",
+    "aboutHeading": "About & privacy",
+    "about": "World Explorer has no ads and no chat. It never collects your location or personal details. Everything you do stays on this device."
+  },
+  "offline": {
+    "message": "You’re offline — you can still play and explore. Progress saves on this device."
+  },
+  "install": {
+    "done": "World Explorer is installed on this device. Open it from your home screen any time — it works even without internet.",
+    "intro": "Install World Explorer to launch it like an app — full screen, on your home screen, and playable offline.",
+    "button": "Install app",
+    "dismissed": "No problem — you can install any time from here.",
+    "onThisDevice": "On this device:",
+    "steps": {
+      "ios": "In Safari, tap the Share button (the square with an arrow), then choose “Add to Home Screen”.",
+      "android": "In Chrome, tap the ⋮ menu, then choose “Install app” or “Add to Home screen”.",
+      "other": "Look for an install icon in your browser’s address bar, or open the browser menu and choose “Install World Explorer”."
+    }
+  }
+}

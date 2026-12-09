@@ -1,14 +1,16 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { paths, primaryNav } from '@/app/routes';
 import { OfflineBanner } from '@/features/pwa/OfflineBanner';
 import { AppFooter } from './AppFooter';
 
 /** App shell: a header (links home) with the primary nav on top, then the routed screen. */
 export function AppLayout() {
+  const { t } = useTranslation();
   return (
     <div className="app-shell">
       <header className="app-header">
-        <Link to={paths.home} className="app-header__brand" aria-label="World Explorer — go to Home">
+        <Link to={paths.home} className="app-header__brand" aria-label={t('app.brandAria')}>
           <span className="app-header__logo" aria-hidden="true">
             🌍
           </span>
@@ -29,7 +31,7 @@ export function AppLayout() {
             <span className="app-nav__icon" aria-hidden="true">
               {item.icon}
             </span>
-            <span className="app-nav__label">{item.label}</span>
+            <span className="app-nav__label">{t(`nav.${item.key}`, item.label)}</span>
           </NavLink>
         ))}
       </nav>

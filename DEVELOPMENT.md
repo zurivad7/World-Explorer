@@ -41,6 +41,49 @@ A quality pass after the rapid Phase-A game additions.
 - **Gate** — typecheck, lint, `validate:content`, 158 unit tests, 42 e2e (Chromium +
   mobile-safari), and the production PWA build all green.
 
+## Internationalization (i18n) — Phase 1 (Dutch pilot)
+
+First slice of multi-language support. English stays the default and is unchanged;
+Dutch (`nl`) is opt-in. This phase ships the **infrastructure** plus a coherent,
+translated slice of the app shell and first-run journey. Generated quiz content and
+in-game screens remain English for now and are deferred to later phases (below).
+
+- **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
+  Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
+  `src/main.tsx` (before global styles). `fallbackLng: 'en'`, `supportedLngs: ['en','nl']`
+  with `nonExplicitSupportedLngs` so `nl-BE` etc. resolve to `nl`. Suspense is off
+  (`react.useSuspense: false`) so there is no loading flash — resources are bundled, not
+  fetched. Detection order is `localStorage` then `navigator`; the chosen language is
+  cached under `we.lang` (`LANGUAGE_STORAGE_KEY`). On every `languageChanged` the
+  `<html lang>` attribute is synced.
+- **Resources.** One `translation` namespace per language in
+  [`src/i18n/locales/en.json`](src/i18n/locales/en.json) and
+  [`nl.json`](src/i18n/locales/nl.json). English is the current copy verbatim; Dutch is a
+  translation **pending native-speaker verification**. Key-path parity, non-empty Dutch
+  values, and matching `{{placeholders}}` are enforced by a unit test
+  (`tests/unit/i18n/locales.test.ts`).
+- **Translated surfaces (this phase).** App chrome and nav (`AppLayout`, `AppFooter`),
+  onboarding, home, settings, and the offline/install PWA chrome. A reusable
+  [`LanguageSelect`](src/components/LanguageSelect.tsx) picker appears in onboarding and
+  settings; changing it calls `setLanguage()` and, when a profile exists, persists
+  `language` on the profile.
+- **Profile persistence.** `Profile` gained an optional `language?: Language` field and
+  the Dexie schema bumped to `SCHEMA_VERSION = 2`. `createDefaultProfile` records the
+  current language; `migrateProfile` backfills `language: 'en'` + `schemaVersion` onto
+  pre-existing v1 profiles non-destructively (applied on read in `getProfile`). On load,
+  `ProfileProvider` applies the saved language if it differs from the detected one.
+- **Deferred to later phases.** Generated quiz prompts/explanations (translate the ~50
+  generator templates and regenerate, not the 3k output strings) → a later content phase;
+  gameplay screens, Game Hub cards, country detail and the map → the next UI slice; the
+  typed/letter Speed Run games (Country Letters, Letter Count Blitz, Capital Letters) are
+  English-bound and need per-language recomputation or hiding → their own phase.
+- **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
+  existing unit/component tests and all non-i18n e2e specs are unaffected. A dedicated
+  `tests/e2e/i18n.spec.ts` verifies Dutch switching, persistence across reload, and that a
+  Dutch onboarding carries through to the app.
+- **Gate** — typecheck, lint, 206 unit tests, 56 e2e (Chromium + mobile-safari), and the
+  production PWA build all green.
+
 ## Deployment & custom domain
 
 - **CI/CD** — every push to `main` runs [`.github/workflows/deploy-pages.yml`]

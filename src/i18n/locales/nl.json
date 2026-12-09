@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "home": "Home",
+    "explore": "Ontdek",
+    "play": "Spelen",
+    "passport": "Paspoort",
+    "settings": "Instellingen"
+  },
+  "app": {
+    "brandAria": "World Explorer — ga naar Home"
+  },
+  "footer": {
+    "prompt": "Heb je feedback, een idee, of een fout gevonden?",
+    "contact": "Neem contact op",
+    "fallback": "Gemaakt voor nieuwsgierige jonge ontdekkers."
+  },
+  "language": {
+    "label": "Taal"
+  },
+  "onboarding": {
+    "title": "Klaar om de wereld te ontdekken!",
+    "subtitle": "Kies je niveau, dan zijn de spellen precies goed.",
+    "ageLegend": "Hoe oud ben je?",
+    "age": {
+      "5-7": "5–7 jaar",
+      "8-10": "8–10 jaar",
+      "11-13": "11–13 jaar",
+      "expert": "Volwassene (Expert)"
+    },
+    "nicknameLabel": "Bijnaam (optioneel)",
+    "nicknamePlaceholder": "Ontdekker",
+    "safety": "Geen account, geen inloggen, geen cookies. We vragen nooit je naam of iets persoonlijks, en je voortgang blijft op dit apparaat. We tellen alleen anoniem bezoekers, zodat we weten hoeveel ontdekkers langskomen.",
+    "start": "Begin met ontdekken"
+  },
+  "home": {
+    "welcome": "Welkom, ontdekker!",
+    "welcomeBack": "Welkom terug, {{name}}!",
+    "subtitle": "Ontdek de wereld. Leer landen kennen. Verdien je paspoort.",
+    "tiles": {
+      "explore": "Ontdek de wereld",
+      "play": "Spelen",
+      "passport": "Paspoort",
+      "daily": "Dagelijkse uitdaging"
+    }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "sound": "Geluid",
+    "reducedMotion": "Minder beweging",
+    "installHeading": "Installeer op dit apparaat",
+    "progressHeading": "Voortgang",
+    "reset": "Alle voortgang wissen",
+    "resetConfirm": "Alle voortgang verwijderen en opnieuw beginnen? Dit kan niet ongedaan worden gemaakt.",
+    "aboutHeading": "Over & privacy",
+    "about": "World Explorer heeft geen advertenties en geen chat. Het verzamelt nooit je locatie of persoonlijke gegevens. Alles wat je doet blijft op dit apparaat."
+  },
+  "offline": {
+    "message": "Je bent offline — je kunt nog steeds spelen en ontdekken. Je voortgang wordt op dit apparaat opgeslagen."
+  },
+  "install": {
+    "done": "World Explorer is geïnstalleerd op dit apparaat. Open het wanneer je wilt vanaf je startscherm — het werkt zelfs zonder internet.",
+    "intro": "Installeer World Explorer om het als een app te starten — schermvullend, op je startscherm, en speelbaar zonder internet.",
+    "button": "App installeren",
+    "dismissed": "Geen probleem — je kunt het hier altijd installeren.",
+    "onThisDevice": "Op dit apparaat:",
+    "steps": {
+      "ios": "Tik in Safari op de deelknop (het vierkant met een pijl) en kies daarna ‘Zet op beginscherm’.",
+      "android": "Tik in Chrome op het ⋮-menu en kies daarna ‘App installeren’ of ‘Toevoegen aan startscherm’.",
+      "other": "Zoek een installatie-icoon in de adresbalk van je browser, of open het browsermenu en kies ‘World Explorer installeren’."
+    }
+  }
+}

@@ -33,6 +33,17 @@ export type AgeBand = '5-7' | '8-10' | '11-13' | 'expert';
 
 export const AGE_BANDS: readonly AgeBand[] = ['5-7', '8-10', '11-13', 'expert'] as const;
 
+/** UI languages the app can be shown in. English is the default; others are opt-in. */
+export type Language = 'en' | 'nl';
+
+export const LANGUAGES: readonly Language[] = ['en', 'nl'] as const;
+
+/** Endonyms (each language's own name for itself), for the language picker. */
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  en: 'English',
+  nl: 'Nederlands',
+};
+
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'] as const;
@@ -207,6 +218,8 @@ export interface Profile {
   nickname?: string;
   soundEnabled: boolean;
   reducedMotion: boolean;
+  /** Chosen UI language. Optional for back-compat with v1 profiles (absent ⇒ 'en'). */
+  language?: Language;
   createdAt: string; // ISO date
   schemaVersion: number;
 }

@@ -21,21 +21,33 @@ export function emptyStats(): PlayerStats {
  * engine swappable and the logic testable.
  */
 
-export function createDefaultProfile(ageBand: Profile['ageBand']): Profile {
+export function createDefaultProfile(
+  ageBand: Profile['ageBand'],
+  language: Profile['language'] = 'en'
+): Profile {
   return {
     ageBand,
     soundEnabled: true,
     reducedMotion: false,
+    language,
     createdAt: new Date().toISOString(),
     schemaVersion: SCHEMA_VERSION,
   };
+}
+
+/** Forward-migrate an older stored profile to the current schema (non-destructive). */
+export function migrateProfile(profile: Profile): Profile {
+  if (profile.schemaVersion >= SCHEMA_VERSION && profile.language) return profile;
+  return { ...profile, language: profile.language ?? 'en', schemaVersion: SCHEMA_VERSION };
 }
 
 export async function getProfile(database: WorldExplorerDB = db): Promise<Profile | undefined> {
   const row = await database.profile.get(PROFILE_KEY);
   if (!row) return undefined;
   const { id: _id, ...profile } = row;
-  return profile;
+  const migrated = migrateProfile(profile);
+  if (migrated !== profile) await saveProfile(migrated, database);
+  return migrated;
 }
 
 export async function saveProfile(
