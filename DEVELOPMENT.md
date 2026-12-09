@@ -43,10 +43,12 @@ A quality pass after the rapid Phase-A game additions.
 
 ## Internationalization (i18n) — Phase 1 (Dutch pilot)
 
-First slice of multi-language support. English stays the default and is unchanged;
-Dutch (`nl`) is opt-in. This phase ships the **infrastructure** plus a coherent,
-translated slice of the app shell and first-run journey. Generated quiz content and
-in-game screens remain English for now and are deferred to later phases (below).
+Multi-language support. English stays the default and is unchanged; Dutch (`nl`) is
+opt-in. This covers the **infrastructure**, the app shell and first-run journey, the
+language pickers (onboarding, settings, Home, and a compact one in the global header),
+and — most recently — the **in-game and gameplay screens**. The only user-facing copy
+still English is the *generated quiz content* (prompts/explanations), deferred to a
+content phase (below).
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -62,26 +64,44 @@ in-game screens remain English for now and are deferred to later phases (below).
   translation **pending native-speaker verification**. Key-path parity, non-empty Dutch
   values, and matching `{{placeholders}}` are enforced by a unit test
   (`tests/unit/i18n/locales.test.ts`).
-- **Translated surfaces (this phase).** App chrome and nav (`AppLayout`, `AppFooter`),
-  onboarding, home, settings, and the offline/install PWA chrome. A reusable
-  [`LanguageSelect`](src/components/LanguageSelect.tsx) picker appears in onboarding and
-  settings; changing it calls `setLanguage()` and, when a profile exists, persists
-  `language` on the profile.
+- **Translated surfaces.** App chrome and nav (`AppLayout`, `AppFooter`), onboarding,
+  home, settings, and the offline/install PWA chrome. A reusable
+  [`LanguageSelect`](src/components/LanguageSelect.tsx) picker appears in onboarding,
+  settings, on Home (`field` variant) and in the global header (`compact` variant);
+  changing it calls `setLanguage()` and, when a profile exists, persists `language` on
+  the profile.
+- **Gameplay screens (latest slice).** Game Hub (`GameHubScreen`), Speed Run hub, the
+  quiz loop (`QuizScreen`), the timed Speed Run deck (`SpeedRunScreen`: flag / find-it /
+  capital / neighbours), and the three standalone Speed Runs (Country Letters, Letter
+  Count Blitz, Capital Letters). Presentation metadata in `gameModes.ts`,
+  `speedRunModes.ts` and `bet.ts` is **not** moved into the locale files — those keep
+  their stable ids (`mode`, `pillar`, `kind`, wager `key`) and English copy as the
+  `t()` fallback, and the screens translate at render via `games.modes.<mode>.title`
+  etc. Dynamic sentences with an embedded `<strong>` are split into `…Pre` / `…Strong`
+  / `…Post` (or a leading-word key) so the markup survives translation; the "N letters"
+  label uses an i18next plural (`lettersLabel_one` / `_other`).
+  - **Known limitation (not regressed here).** The typed letter games match on the
+    **English** country/capital spellings in the data, so in Dutch the chrome reads
+    correctly but answers must still be typed in English (e.g. `Germany`, not
+    `Duitsland`). The multiple-choice/map games are unaffected (options are shown).
+    Country/capital *vocabulary* is the same deferred data item as the quiz content.
 - **Profile persistence.** `Profile` gained an optional `language?: Language` field and
   the Dexie schema bumped to `SCHEMA_VERSION = 2`. `createDefaultProfile` records the
   current language; `migrateProfile` backfills `language: 'en'` + `schemaVersion` onto
   pre-existing v1 profiles non-destructively (applied on read in `getProfile`). On load,
   `ProfileProvider` applies the saved language if it differs from the detected one.
 - **Deferred to later phases.** Generated quiz prompts/explanations (translate the ~50
-  generator templates and regenerate, not the 3k output strings) → a later content phase;
-  gameplay screens, Game Hub cards, country detail and the map → the next UI slice; the
-  typed/letter Speed Run games (Country Letters, Letter Count Blitz, Capital Letters) are
-  English-bound and need per-language recomputation or hiding → their own phase.
+  generator templates and regenerate, not the 3k output strings) → a content phase; the
+  structured-data vocabulary (194 country names + capitals, authored facts) → same data
+  phase, which also unblocks the typed letter games in non-English locales. Country
+  detail and the map are the remaining non-game UI surfaces still to translate.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
-  existing unit/component tests and all non-i18n e2e specs are unaffected. A dedicated
-  `tests/e2e/i18n.spec.ts` verifies Dutch switching, persistence across reload, and that a
-  Dutch onboarding carries through to the app.
-- **Gate** — typecheck, lint, 206 unit tests, 56 e2e (Chromium + mobile-safari), and the
+  existing unit/component tests and all non-i18n e2e specs are unaffected.
+  `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
+  matching `{{placeholders}}` on **every** key. `tests/e2e/i18n.spec.ts` verifies Dutch
+  switching/persistence, the Home and header pickers, and that the quiz and Speed Run
+  gameplay chrome render in Dutch.
+- **Gate** — typecheck, lint, 206 unit tests, 64 e2e (Chromium + mobile-safari), and the
   production PWA build all green.
 
 ## Deployment & custom domain

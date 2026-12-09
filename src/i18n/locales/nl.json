@@ -18,18 +18,18 @@
     "label": "Taal"
   },
   "onboarding": {
-    "title": "Klaar om de wereld te ontdekken!",
-    "subtitle": "Kies je niveau, dan zijn de spellen precies goed.",
+    "title": "Klaar om op ontdekking te gaan!",
+    "subtitle": "Kies je niveau zodat de spellen precies goed zijn.",
     "ageLegend": "Hoe oud ben je?",
     "age": {
       "5-7": "5–7 jaar",
       "8-10": "8–10 jaar",
       "11-13": "11–13 jaar",
-      "expert": "Volwassene (Expert)"
+      "expert": "Volwassen (Expert)"
     },
     "nicknameLabel": "Bijnaam (optioneel)",
     "nicknamePlaceholder": "Ontdekker",
-    "safety": "Geen account, geen inloggen, geen cookies. We vragen nooit je naam of iets persoonlijks, en je voortgang blijft op dit apparaat. We tellen alleen anoniem bezoekers, zodat we weten hoeveel ontdekkers langskomen.",
+    "safety": "Geen account, geen inloggen, geen cookies. We vragen nooit je naam of iets persoonlijks, en je voortgang blijft op dit apparaat. We tellen alleen anoniem bezoeken, zodat we weten hoeveel ontdekkers langskomen.",
     "start": "Begin met ontdekken"
   },
   "home": {
@@ -55,18 +55,196 @@
     "about": "World Explorer heeft geen advertenties en geen chat. Het verzamelt nooit je locatie of persoonlijke gegevens. Alles wat je doet blijft op dit apparaat."
   },
   "offline": {
-    "message": "Je bent offline — je kunt nog steeds spelen en ontdekken. Je voortgang wordt op dit apparaat opgeslagen."
+    "message": "Je bent offline — je kunt nog steeds spelen en ontdekken. Voortgang wordt op dit apparaat opgeslagen."
   },
   "install": {
-    "done": "World Explorer is geïnstalleerd op dit apparaat. Open het wanneer je wilt vanaf je startscherm — het werkt zelfs zonder internet.",
-    "intro": "Installeer World Explorer om het als een app te starten — schermvullend, op je startscherm, en speelbaar zonder internet.",
+    "done": "World Explorer is op dit apparaat geïnstalleerd. Open het wanneer je wilt vanaf je beginscherm — het werkt zelfs zonder internet.",
+    "intro": "Installeer World Explorer om het als een app te starten — volledig scherm, op je beginscherm, en offline speelbaar.",
     "button": "App installeren",
     "dismissed": "Geen probleem — je kunt het hier altijd installeren.",
     "onThisDevice": "Op dit apparaat:",
     "steps": {
-      "ios": "Tik in Safari op de deelknop (het vierkant met een pijl) en kies daarna ‘Zet op beginscherm’.",
-      "android": "Tik in Chrome op het ⋮-menu en kies daarna ‘App installeren’ of ‘Toevoegen aan startscherm’.",
-      "other": "Zoek een installatie-icoon in de adresbalk van je browser, of open het browsermenu en kies ‘World Explorer installeren’."
+      "ios": "Tik in Safari op de knop Delen (het vierkant met een pijl) en kies daarna “Zet op beginscherm”.",
+      "android": "Tik in Chrome op het ⋮-menu en kies daarna “App installeren” of “Zet op beginscherm”.",
+      "other": "Zoek een installatie-icoon in de adresbalk van je browser, of open het browsermenu en kies “World Explorer installeren”."
+    }
+  },
+  "games": {
+    "common": {
+      "back": "Terug",
+      "backToGames": "Terug naar spellen",
+      "backToSpeedRun": "Terug naar Speed Run",
+      "moreSpeedRuns": "Meer Speed Runs",
+      "startClock": "Start de klok",
+      "playAgain": "Opnieuw spelen",
+      "timeUp": "Tijd!",
+      "add": "Toevoegen",
+      "allGot": "🎉 Je had ze allemaal!",
+      "missed": "Deze heb je gemist",
+      "named": "Je noemde er {{count}}!",
+      "lockedShort": "Speed Run is voor ontdekkers vanaf 8 jaar.",
+      "lockedSubtitle": "Een extra snelle uitdaging.",
+      "typeCountryName": "Typ een landnaam"
+    },
+    "hub": {
+      "title": "Kies een spel",
+      "subtitle": "Kies een uitdaging en ga op ontdekking.",
+      "dailyTitle": "Dagelijkse uitdaging",
+      "dailyDone": "✓ Vandaag klaar — speel wanneer je wilt opnieuw!",
+      "dailyBlurb": "Elke dag een nieuwe mix vragen.",
+      "speedRunTitle": "Speed Run",
+      "speedRunBlurb": "Klop de klok — vlaggen, vind-het en hoofdsteden typen in 30 seconden. Vanaf 8 jaar."
+    },
+    "pillars": {
+      "KNOW": { "title": "Weten", "blurb": "Vlaggen, hoofdsteden en feiten" },
+      "LOCATE": { "title": "Vinden", "blurb": "Waar in de wereld" },
+      "DISCOVER": { "title": "Ontdekken", "blurb": "Herken landen" },
+      "THINK": { "title": "Denken", "blurb": "Puzzels om na te denken" },
+      "COMPETE": { "title": "Strijden", "blurb": "Scoor en win" }
+    },
+    "modes": {
+      "flag-detective": { "title": "Vlaggendetective", "blurb": "Match vlaggen met landen." },
+      "capital-challenge": { "title": "Hoofdstedenquiz", "blurb": "Vind de juiste hoofdstad." },
+      "continent-challenge": { "title": "Continentenquiz", "blurb": "In welk werelddeel ligt het?" },
+      "flag-builder": { "title": "Vlaggenbouwer", "blurb": "Bouw een vlag uit de onderdelen." },
+      "map-find-it": { "title": "Vind het", "blurb": "Vind landen op de kaart." },
+      "closest-country": { "title": "Dichtstbijzijnde land", "blurb": "Welk land ligt het dichtst bij een ander?" },
+      "border-battle": { "title": "Grensstrijd", "blurb": "Kies elke buur die een grens deelt." },
+      "meet-the-neighbours": { "title": "Ontmoet de buren", "blurb": "Raad het land aan de vlaggen van twee buren." },
+      "shape-detective": { "title": "Vormendetective", "blurb": "Raad het land aan zijn omtrek." },
+      "geography-detective": { "title": "Aardrijkskundedetective", "blurb": "Los aanwijzingen op om het land te raden." },
+      "odd-one-out": { "title": "De vreemde eend", "blurb": "Vind het land dat er niet bij hoort." },
+      "find-the-lie": { "title": "Vind de leugen", "blurb": "Twee feiten zijn waar, één is onwaar." },
+      "in-common": { "title": "Wat delen ze?", "blurb": "Wat hebben deze landen gemeen?" },
+      "bet-your-knowledge": { "title": "Wed op je kennis", "blurb": "Zet punten in op hoe zeker je bent." }
+    },
+    "quiz": {
+      "notFound": "Spel niet gevonden",
+      "countryFallback": "Land",
+      "countryQuiz": "{{name}}-quiz",
+      "daily": "Dagelijkse uitdaging",
+      "fallbackTitle": "Quiz",
+      "backToCountry": "Terug naar {{name}}",
+      "loading": "Je vragen worden klaargemaakt…",
+      "noQuestions": "Nog geen vragen beschikbaar voor dit spel.",
+      "resultsTitle": "Goed ontdekt!",
+      "complete": "{{title}} voltooid",
+      "scoreBet": "Je scoorde {{points}} punten!",
+      "betRight": "{{correct}} van de {{total}} goed",
+      "score": "Je had er {{correct}} van de {{total}} goed!",
+      "pct": "{{pct}}%",
+      "questionOf": "Vraag {{number}} van {{total}}",
+      "points": "{{points}} punten",
+      "flagToIdentify": "Vlag om te raden",
+      "countriesInQuestion": "Landen in deze vraag",
+      "flagOf": "Vlag van {{name}}",
+      "mapHint": "Tik het land op de kaart aan, of gebruik de knoppen hieronder.",
+      "wagerPrompt": "Hoe zeker ben je? Zet je punten in!",
+      "pts": "{{points}} ptn",
+      "checkAnswer": "Controleer antwoord",
+      "correct": "✅ Goed!",
+      "goodTry": "💡 Goed geprobeerd!",
+      "seeResults": "Bekijk resultaten",
+      "next": "Volgende"
+    },
+    "wager": {
+      "safe": "Veilig",
+      "sure": "Zeker",
+      "certain": "Heel zeker"
+    },
+    "speedHub": {
+      "title": "Speed Run",
+      "subtitle": "Hoeveel haal je voordat de klok afloopt?",
+      "lockedBody": "Speed Run is voor ontdekkers vanaf 8 jaar. Je kunt de leeftijd aanpassen bij Instellingen.",
+      "countryLettersTitle": "Landletters",
+      "countryLettersBlurb": "Noem elk land dat met een letter begint — of die bevat.",
+      "letterCountTitle": "Lettertel-blitz",
+      "letterCountBlurb": "Noem elk land van één woord met een precies aantal letters.",
+      "capitalLettersTitle": "Hoofdstadletters",
+      "capitalLettersBlurb": "Noem elke hoofdstad die met een letter begint — twee minuten."
+    },
+    "speedModes": {
+      "flag": { "title": "Vlaggen-blitz", "blurb": "Zie een vlag, tik het land aan — zo veel mogelijk in 30 seconden." },
+      "find-it": { "title": "Vind-het-blitz", "blurb": "Vind elk land op de kaart voordat de klok afloopt." },
+      "capital": { "title": "Hoofdsteden-blitz", "blurb": "Typ elke hoofdstad — geen keuzes, spelling telt (een beetje)." },
+      "neighbours": { "title": "Buren-blitz", "blurb": "Twee vlaggen van buren — typ het land ertussen. Eén minuut, geen keuzes." }
+    },
+    "speed": {
+      "notFound": "Speed Run niet gevonden",
+      "ready": "Klaar? Je hebt {{seconds}} seconden.",
+      "complete": "{{title}} voltooid",
+      "gotRight": "Je had er {{correct}} goed!",
+      "noQuestions": "Geen vragen beschikbaar voor deze uitdaging.",
+      "whichCountry": "Welk land?",
+      "flagToIdentify": "Vlag om te raden",
+      "flagOf": "Vlag van {{name}}",
+      "find": "Vind",
+      "findAria": "Vind {{name}} op de kaart",
+      "capitalOfPre": "Wat is de hoofdstad van ",
+      "capitalOfPost": "?",
+      "typeCapitalAria": "Typ de hoofdstad van {{name}}",
+      "enter": "Enter",
+      "neighboursPrompt": "Welk land deelt een grens met allebei deze landen?",
+      "twoNeighboursAria": "Twee buurlanden",
+      "bordersAria": "Typ het land dat aan allebei grenst",
+      "yes": "✅ Ja!",
+      "itWas": "❌ Het was {{answer}}"
+    },
+    "letters": {
+      "title": "Landletters",
+      "subtitleReady": "Noem zo veel landen als je kunt!",
+      "intro": "Je krijgt een letter — typ elk land dat je kunt bedenken voordat de tijd om is.",
+      "chooseAria": "Kies een uitdaging",
+      "startsTitle": "Begint met…",
+      "startsSub": "Landen die met de letter beginnen · 45s",
+      "containsTitle": "Bevat…",
+      "containsSub": "Landen met de letter ergens erin · 60s",
+      "completeSubtitle": "{{title}} “{{letter}}” voltooid",
+      "namedCount": "{{named}}/{{total}} landen",
+      "promptStarts": "Landen die beginnen met",
+      "promptContains": "Landen die de letter bevatten",
+      "namedListAria": "Landen die je hebt genoemd",
+      "ruleTitle": { "starts": "Begint met", "contains": "Bevat" },
+      "correct": "✓ {{name}}",
+      "duplicate": "Al genoemd: {{name}}",
+      "wrongLetterStarts": "{{name}} begint niet met {{letter}}",
+      "wrongLetterContains": "{{name}} bevat geen {{letter}}",
+      "unknown": "Hmm — geen land dat we kennen"
+    },
+    "lengths": {
+      "title": "Lettertel-blitz",
+      "subtitleReady": "Noem zo veel landen als je kunt!",
+      "introPre": "Je krijgt een getal — typ elk land van ",
+      "introStrong": "één woord",
+      "introPost": " waarvan de naam precies zoveel letters heeft voordat de tijd om is. Eén minuut op de klok.",
+      "completeSubtitle": "Landen van {{length}} letters voltooid",
+      "namedCount": "{{named}}/{{total}} landen",
+      "promptPre": "Landen van één woord met precies",
+      "promptPost": "letters",
+      "namedListAria": "Landen die je hebt genoemd",
+      "lettersLabel_one": "{{count}} letter",
+      "lettersLabel_other": "{{count}} letters",
+      "correct": "✓ {{name}}",
+      "duplicate": "Al genoemd: {{name}}",
+      "multiWord": "{{name}} is geen naam van één woord",
+      "wrongLength": "{{name}} heeft {{label}}, niet {{length}}",
+      "unknown": "Hmm — geen land dat we kennen"
+    },
+    "capitals": {
+      "title": "Hoofdstadletters",
+      "subtitleReady": "Noem zo veel hoofdsteden als je kunt!",
+      "introPre": "Je krijgt een letter — typ elke ",
+      "introStrong": "hoofdstad",
+      "introPost": " die je kunt bedenken die ermee begint voordat de tijd om is. Twee minuten op de klok.",
+      "completeSubtitle": "Hoofdsteden die beginnen met “{{letter}}” voltooid",
+      "namedCount": "{{named}}/{{total}} hoofdsteden",
+      "promptStart": "Hoofdsteden die beginnen met",
+      "typeCapitalAria": "Typ een hoofdstad",
+      "namedListAria": "Hoofdsteden die je hebt genoemd",
+      "correct": "✓ {{capital}} ({{name}})",
+      "duplicate": "Al genoemd: {{capital}}",
+      "wrongLetter": "{{capital}} begint niet met {{letter}}",
+      "unknown": "Hmm — geen hoofdstad die we kennen"
     }
   }
 }

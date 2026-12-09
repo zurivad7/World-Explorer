@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -29,12 +30,14 @@ function answerLabel(kind: string, country: Country): string {
 
 /** S07b Speed Run — a timed blitz (flags / find-it / typed capitals / neighbours), ages 8+. */
 export function SpeedRunScreen() {
+  const { t } = useTranslation();
   const { kind } = useParams<{ kind: string }>();
   const { profile } = useProfile();
   const progress = useProgress();
   const mode = kind ? getSpeedRunMode(kind) : undefined;
   const allowed = isSpeedRunAllowed(profile?.ageBand);
   const seconds = mode?.seconds ?? SPEED_RUN_SECONDS;
+  const modeTitle = mode ? t(`games.speedModes.${mode.kind}.title`, mode.title) : '';
 
   const [seed, setSeed] = useState(() => String(Date.now()));
   const pool = useMemo(() => (mode ? speedRunPool(mode.kind) : []), [mode]);
@@ -127,9 +130,9 @@ export function SpeedRunScreen() {
 
   if (!mode) {
     return (
-      <Screen title="Speed Run not found">
+      <Screen title={t('games.speed.notFound')}>
         <Link to={paths.speedRun} className="button">
-          Back to Speed Run
+          {t('games.common.backToSpeedRun')}
         </Link>
       </Screen>
     );
@@ -137,10 +140,10 @@ export function SpeedRunScreen() {
 
   if (!allowed) {
     return (
-      <Screen title="Speed Run" subtitle="An extra-fast challenge.">
-        <p className="empty-state">Speed Run is for explorers aged 8 and up.</p>
+      <Screen title={t('games.speedHub.title')} subtitle={t('games.common.lockedSubtitle')}>
+        <p className="empty-state">{t('games.common.lockedShort')}</p>
         <Link to={paths.play} className="button">
-          Back to games
+          {t('games.common.backToGames')}
         </Link>
       </Screen>
     );
@@ -148,13 +151,13 @@ export function SpeedRunScreen() {
 
   if (phase === 'ready') {
     return (
-      <Screen title={mode.title} subtitle={`Ready? You have ${seconds} seconds.`}>
-        <p className="speedrun-intro">{mode.blurb}</p>
+      <Screen title={modeTitle} subtitle={t('games.speed.ready', { seconds })}>
+        <p className="speedrun-intro">{t(`games.speedModes.${mode.kind}.blurb`, mode.blurb)}</p>
         <button type="button" className="button button--primary" onClick={restart}>
-          Start the clock
+          {t('games.common.startClock')}
         </button>
         <Link to={paths.speedRun} className="button">
-          Back
+          {t('games.common.back')}
         </Link>
       </Screen>
     );
@@ -162,19 +165,19 @@ export function SpeedRunScreen() {
 
   if (phase === 'done') {
     return (
-      <Screen title="Time!" subtitle={`${mode.title} complete`}>
+      <Screen title={t('games.common.timeUp')} subtitle={t('games.speed.complete', { title: modeTitle })}>
         <div className="quiz-summary">
-          <p className="quiz-summary__score">You got {correct} right!</p>
+          <p className="quiz-summary__score">{t('games.speed.gotRight', { correct })}</p>
           <p className="quiz-summary__pct">
             {correct}/{attempted || 0}
           </p>
         </div>
         <div className="quiz-actions">
           <button type="button" className="button button--primary" onClick={restart}>
-            Play again
+            {t('games.common.playAgain')}
           </button>
           <Link to={paths.speedRun} className="button">
-            More Speed Runs
+            {t('games.common.moreSpeedRuns')}
           </Link>
         </div>
       </Screen>
@@ -183,8 +186,8 @@ export function SpeedRunScreen() {
 
   if (!current) {
     return (
-      <Screen title={mode.title}>
-        <p className="empty-state">No questions available for this challenge.</p>
+      <Screen title={modeTitle}>
+        <p className="empty-state">{t('games.speed.noQuestions')}</p>
       </Screen>
     );
   }
@@ -201,7 +204,7 @@ export function SpeedRunScreen() {
       : {};
 
   return (
-    <Screen title={mode.title}>
+    <Screen title={modeTitle}>
       <div className="speedrun-bar">
         <span className={`speedrun-timer${timeLeft <= 5 ? ' speedrun-timer--low' : ''}`}>
           ⏱️ {timeLeft}s
@@ -214,11 +217,11 @@ export function SpeedRunScreen() {
           <img
             className="quiz-prompt-flag"
             src={assetUrl(current.flagAsset)}
-            alt="Flag to identify"
+            alt={t('games.speed.flagToIdentify')}
             width={160}
             height={120}
           />
-          <p className="quiz-prompt">Which country?</p>
+          <p className="quiz-prompt">{t('games.speed.whichCountry')}</p>
           <div className="quiz-options">
             {options.map((c) => (
               <button
@@ -246,10 +249,10 @@ export function SpeedRunScreen() {
       {mode.kind === 'find-it' ? (
         <>
           <p className="quiz-prompt">
-            Find <strong>{current.name}</strong>
+            {t('games.speed.find')} <strong>{current.name}</strong>
           </p>
           <LazyWorldMap
-            ariaLabel={`Find ${current.name} on the map`}
+            ariaLabel={t('games.speed.findAria', { name: current.name })}
             onSelectCountry={(id) => answer(id === current.id, id)}
             className="world-map--explore"
             {...mapHighlight}
@@ -260,7 +263,9 @@ export function SpeedRunScreen() {
       {mode.kind === 'capital' ? (
         <>
           <p className="quiz-prompt">
-            What is the capital of <strong>{current.name}</strong>?
+            {t('games.speed.capitalOfPre')}
+            <strong>{current.name}</strong>
+            {t('games.speed.capitalOfPost')}
           </p>
           <form
             className="speedrun-typing"
@@ -276,14 +281,14 @@ export function SpeedRunScreen() {
               autoCorrect="off"
               autoCapitalize="words"
               spellCheck={false}
-              aria-label={`Type the capital of ${current.name}`}
+              aria-label={t('games.speed.typeCapitalAria', { name: current.name })}
               value={text}
               onChange={(e) => setText(e.target.value)}
               disabled={Boolean(feedback)}
               autoFocus
             />
             <button type="submit" className="button button--primary" disabled={Boolean(feedback)}>
-              Enter
+              {t('games.speed.enter')}
             </button>
           </form>
         </>
@@ -291,12 +296,12 @@ export function SpeedRunScreen() {
 
       {mode.kind === 'neighbours' ? (
         <>
-          <ul className="quiz-subjects" aria-label="Two neighbouring countries">
+          <ul className="quiz-subjects" aria-label={t('games.speed.twoNeighboursAria')}>
             {pair.map((n) => (
               <li key={n.id} className="quiz-subject">
                 <img
                   src={assetUrl(getCountryById(n.id)?.flagAsset ?? '')}
-                  alt={`Flag of ${n.name}`}
+                  alt={t('games.speed.flagOf', { name: n.name })}
                   width={72}
                   height={54}
                 />
@@ -304,7 +309,7 @@ export function SpeedRunScreen() {
               </li>
             ))}
           </ul>
-          <p className="quiz-prompt">Which country shares a border with both of these?</p>
+          <p className="quiz-prompt">{t('games.speed.neighboursPrompt')}</p>
           <form
             className="speedrun-typing"
             onSubmit={(e) => {
@@ -319,14 +324,14 @@ export function SpeedRunScreen() {
               autoCorrect="off"
               autoCapitalize="words"
               spellCheck={false}
-              aria-label="Type the country that borders both"
+              aria-label={t('games.speed.bordersAria')}
               value={text}
               onChange={(e) => setText(e.target.value)}
               disabled={Boolean(feedback)}
               autoFocus
             />
             <button type="submit" className="button button--primary" disabled={Boolean(feedback)}>
-              Enter
+              {t('games.speed.enter')}
             </button>
           </form>
         </>
@@ -337,7 +342,7 @@ export function SpeedRunScreen() {
           className={feedback.ok ? 'speedrun-feedback speedrun-feedback--ok' : 'speedrun-feedback speedrun-feedback--no'}
           role="status"
         >
-          {feedback.ok ? '✅ Yes!' : `❌ It was ${feedback.answer}`}
+          {feedback.ok ? t('games.speed.yes') : t('games.speed.itWas', { answer: feedback.answer })}
         </div>
       ) : null}
     </Screen>

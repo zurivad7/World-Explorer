@@ -80,3 +80,49 @@ test('Global header language picker switches the app from any screen', async ({ 
     .click();
   await expect(page.getByRole('banner').getByLabel(/taal|language/i)).toHaveValue('nl');
 });
+
+test('Quiz gameplay chrome is translated to Dutch', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  // Switch to Dutch, then open the Game Hub (nav link now reads "Spelen").
+  await page.getByRole('banner').getByLabel(/language/i).selectOption('nl');
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Spelen', exact: true })
+    .click();
+
+  // The hub and its cards are in Dutch.
+  await expect(page.getByText('Kies een spel')).toBeVisible();
+  await page.getByText('Hoofdstedenquiz').click();
+
+  // The quiz progress label is translated ("Vraag 1 van …").
+  await expect(page.getByText(/vraag 1 van/i)).toBeVisible();
+
+  // Answering shows translated feedback and a translated advance button.
+  await page.locator('.quiz-options .quiz-option').first().click();
+  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.getByRole('button', { name: /volgende|bekijk resultaten/i })).toBeVisible();
+});
+
+test('Speed Run gameplay chrome is translated to Dutch', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  await page.getByRole('banner').getByLabel(/language/i).selectOption('nl');
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Spelen', exact: true })
+    .click();
+
+  // Open Speed Run and start the typed-capital blitz.
+  await page.getByRole('link', { name: /speed run/i }).click();
+  await expect(page).toHaveURL(/\/play\/speed$/);
+  await page.getByText('Hoofdsteden-blitz').click();
+  await page.getByRole('button', { name: /start de klok/i }).click();
+
+  // The capital prompt is translated.
+  await expect(page.getByText(/wat is de hoofdstad van/i)).toBeVisible();
+});

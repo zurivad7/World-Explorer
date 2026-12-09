@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -10,6 +11,7 @@ import { isSpeedRunAllowed } from './speedrun/age';
 
 /** S05 Game Hub — six game cards + daily challenge + Speed Run (PRD §13). */
 export function GameHubScreen() {
+  const { t } = useTranslation();
   const { profile } = useProfile();
   const { stats } = useProgress();
   const dailyDone = stats.lastDailyDate === localDateKey();
@@ -20,15 +22,15 @@ export function GameHubScreen() {
   const available = availableGameModes(ageBand);
 
   return (
-    <Screen title="Choose a game" subtitle="Pick a challenge and start exploring.">
+    <Screen title={t('games.hub.title')} subtitle={t('games.hub.subtitle')}>
       <Link to={paths.dailyChallenge} className="daily-card">
         <span className="daily-card__icon" aria-hidden="true">
           ⭐
         </span>
         <span className="daily-card__text">
-          <span className="daily-card__title">Daily Challenge</span>
+          <span className="daily-card__title">{t('games.hub.dailyTitle')}</span>
           <span className="daily-card__blurb">
-            {dailyDone ? '✓ Done today — play again anytime!' : 'A fresh mix of questions every day.'}
+            {dailyDone ? t('games.hub.dailyDone') : t('games.hub.dailyBlurb')}
           </span>
         </span>
       </Link>
@@ -39,10 +41,8 @@ export function GameHubScreen() {
             ⚡
           </span>
           <span className="daily-card__text">
-            <span className="daily-card__title">Speed Run</span>
-            <span className="daily-card__blurb">
-              Beat the clock — flags, find-it and typed capitals in 30 seconds. For ages 8+.
-            </span>
+            <span className="daily-card__title">{t('games.hub.speedRunTitle')}</span>
+            <span className="daily-card__blurb">{t('games.hub.speedRunBlurb')}</span>
           </span>
         </Link>
       ) : null}
@@ -50,14 +50,15 @@ export function GameHubScreen() {
       {PILLAR_META.map((pillar) => {
         const modes = available.filter((m) => m.pillar === pillar.pillar);
         if (modes.length === 0) return null;
+        const pillarTitle = t(`games.pillars.${pillar.pillar}.title`, pillar.title);
         return (
-          <section key={pillar.pillar} className="pillar" aria-label={pillar.title}>
+          <section key={pillar.pillar} className="pillar" aria-label={pillarTitle}>
             <h2 className="pillar__heading">
               <span className="pillar__icon" aria-hidden="true">
                 {pillar.icon}
               </span>
-              <span className="pillar__title">{pillar.title}</span>
-              <span className="pillar__blurb">{pillar.blurb}</span>
+              <span className="pillar__title">{pillarTitle}</span>
+              <span className="pillar__blurb">{t(`games.pillars.${pillar.pillar}.blurb`, pillar.blurb)}</span>
             </h2>
             <div className="card-grid">
               {modes.map((meta) => (
@@ -65,8 +66,8 @@ export function GameHubScreen() {
                   <span className="game-card__icon" aria-hidden="true">
                     {meta.icon}
                   </span>
-                  <span className="game-card__title">{meta.title}</span>
-                  <span className="game-card__blurb">{meta.blurb}</span>
+                  <span className="game-card__title">{t(`games.modes.${meta.mode}.title`, meta.title)}</span>
+                  <span className="game-card__blurb">{t(`games.modes.${meta.mode}.blurb`, meta.blurb)}</span>
                 </Link>
               ))}
             </div>

@@ -294,6 +294,15 @@ body {
   font-size: 1.02rem;
 }
 
+/* Long single-word titles (e.g. German/Dutch compounds like “Aardrijkskundedetective”)
+   must wrap inside the card rather than clip at its edge. */
+.game-card__title,
+.pillar__title,
+.daily-card__title {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 .game-card__blurb {
   color: rgba(255, 255, 255, 0.92);
   font-size: 0.85rem;
