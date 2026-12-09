@@ -36,3 +36,23 @@ test('Dutch choice made at onboarding is saved to the profile and kept in the ap
     page.getByRole('navigation', { name: /primary/i }).getByRole('link', { name: 'Instellingen' })
   ).toBeVisible();
 });
+
+test('Home page has a language picker that switches the app to Dutch', async ({ page }) => {
+  // Onboard in English and land on Home.
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  // Home is English and shows the language picker.
+  await expect(page.getByRole('heading', { name: /welcome/i })).toBeVisible();
+  const picker = page.getByLabel(/language/i);
+  await expect(picker).toBeVisible();
+
+  // Switching to Dutch from Home translates the home tiles in place…
+  await picker.selectOption('nl');
+  await expect(page.getByRole('link', { name: /ontdek de wereld/i })).toBeVisible();
+
+  // …and persists across a reload.
+  await page.reload();
+  await expect(page.getByRole('link', { name: /ontdek de wereld/i })).toBeVisible();
+});

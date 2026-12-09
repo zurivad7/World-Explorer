@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
+import { LanguageSelect } from '@/components/LanguageSelect';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
 
@@ -30,6 +31,9 @@ export function HomeScreen() {
             <span className="tile__label">{t(`home.tiles.${tile.key}`)}</span>
           </Link>
         ))}
+      </div>
+      <div className="home-language">
+        <LanguageSelect />
       </div>
     </Screen>
   );
