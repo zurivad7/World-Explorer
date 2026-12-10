@@ -342,11 +342,28 @@
       "gtkCurrency": "Welk geld gebruikt men in {{name}}?",
       "gtkPhone": "Wat is het landnummer van {{name}}?",
       "gtkInternet": "Welke internetuitgang hoort bij {{name}}?",
-      "flagBuilder": "Zet de kleuren in de juiste volgorde om de vlag van {{name}} te bouwen ({{orientation}})."
+      "flagBuilder": "Zet de kleuren in de juiste volgorde om de vlag van {{name}} te bouwen ({{orientation}}).",
+      "geoDetective": "Welk land ben ik? {{clues}}"
+    },
+    "clue": {
+      "continent": "Het ligt in {{continent}}.",
+      "capital": "De hoofdstad is {{capital}}.",
+      "border": "Het grenst aan {{name}}.",
+      "region": "De regio is {{region}}."
     },
     "orientation": {
       "horizontal": "horizontaal",
       "vertical": "verticaal"
+    },
+    "colour": {
+      "red": "rood",
+      "white": "wit",
+      "blue": "blauw",
+      "green": "groen",
+      "orange": "oranje",
+      "black": "zwart",
+      "gold": "goud",
+      "yellow": "geel"
     },
     "explanation": {
       "closest": "{{nearest}} ligt van deze vier het dichtst bij {{country}}.",
@@ -371,7 +388,41 @@
       "gtkCurrencyExp": "{{country}} gebruikt de {{trait}}.",
       "gtkPhoneExp": "Om {{country}} te bellen, draai je {{trait}}.",
       "gtkInternetExp": "Websites uit {{country}} kunnen eindigen op {{trait}}.",
-      "flagBuilderExp": "De vlag van {{country}} heeft {{orientation}} banen: {{trait}}."
+      "flagBuilderExp": "De vlag van {{country}} heeft {{orientation}} banen: {{colours}}.",
+      "whyCapital": "De hoofdstad van {{country}} is eigenlijk {{capital}}.",
+      "whyContinent": "{{country}} ligt eigenlijk in {{continent}}.",
+      "whyBorder": "{{country}} deelt geen landgrens met {{neighbour}}.",
+      "whyLandlocked": "{{country}} is eigenlijk door land ingesloten.",
+      "whyCoast": "{{country}} heeft eigenlijk een zeekust.",
+      "inCommonContinent": "{{names}} liggen allemaal in {{trait}}.",
+      "inCommonCurrency": "{{names}} gebruiken allemaal de {{trait}}.",
+      "inCommonLanguage": "{{names}} spreken allemaal {{trait}}.",
+      "inCommonNorth": "{{names}} liggen allemaal ten noorden van de evenaar.",
+      "inCommonSouth": "{{names}} liggen allemaal ten zuiden van de evenaar.",
+      "inCommonEast": "{{names}} liggen allemaal ten oosten van de nulmeridiaan (oostelijk halfrond).",
+      "inCommonWest": "{{names}} liggen allemaal ten westen van de nulmeridiaan (westelijk halfrond).",
+      "inCommonTropics": "{{names}} liggen allemaal in de tropen, dicht bij de evenaar.",
+      "inCommonLandlocked": "{{names}} zijn allemaal door land ingesloten, zonder zeekust.",
+      "inCommonCoast": "{{names}} hebben allemaal een zeekust."
+    },
+    "statement": {
+      "factCapital": "De hoofdstad van {{country}} is {{capital}}.",
+      "factContinent": "{{country}} ligt in {{continent}}.",
+      "factCoast": "{{country}} heeft een zeekust.",
+      "factLandlocked": "{{country}} is door land ingesloten, zonder zeekust.",
+      "factLongCoast": "{{country}} heeft een lange zeekust.",
+      "factBorder": "{{country}} deelt een landgrens met {{neighbour}}.",
+      "factCurrency": "{{country}} gebruikt de {{trait}}.",
+      "stmtContinent": "Ze liggen allemaal in {{trait}}.",
+      "stmtCurrency": "Ze gebruiken allemaal de {{trait}}.",
+      "stmtLanguage": "Ze spreken allemaal {{trait}}.",
+      "stmtNorth": "Ze liggen allemaal ten noorden van de evenaar.",
+      "stmtSouth": "Ze liggen allemaal ten zuiden van de evenaar.",
+      "stmtEast": "Ze liggen allemaal ten oosten van de nulmeridiaan (oostelijk halfrond).",
+      "stmtWest": "Ze liggen allemaal ten westen van de nulmeridiaan (westelijk halfrond).",
+      "stmtTropics": "Ze liggen allemaal in de tropen, dicht bij de evenaar.",
+      "stmtLandlocked": "Ze zijn allemaal door land ingesloten, zonder zeekust.",
+      "stmtCoast": "Ze hebben allemaal een zeekust."
     }
   }
 }

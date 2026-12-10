@@ -4,6 +4,7 @@ import { questions } from '@/data/questions';
 import type { Question } from '@/types';
 import { renderExplanation } from '@/features/games/explanationText';
 import { renderPrompt } from '@/features/games/promptText';
+import { resolveVars } from '@/features/games/renderVars';
 
 describe('renderExplanation / renderPrompt — English identity', () => {
   const en = i18n.getFixedT('en');
@@ -17,6 +18,20 @@ describe('renderExplanation / renderPrompt — English identity', () => {
     }
     expect(promptMismatches).toEqual([]);
     expect(explMismatches).toEqual([]);
+  });
+
+  it('every statement option renders its baked English text byte-for-byte', () => {
+    const mismatches: string[] = [];
+    for (const q of questions as Question[]) {
+      for (const [optText, desc] of Object.entries(q.optionTexts ?? {})) {
+        const rendered = en(`quizgen.statement.${desc.id}`, {
+          ...resolveVars(desc.vars, en, 'en'),
+          defaultValue: optText,
+        });
+        if (rendered !== optText) mismatches.push(`${q.id}: "${optText}" -> "${rendered}"`);
+      }
+    }
+    expect(mismatches).toEqual([]);
   });
 });
 
@@ -77,6 +92,30 @@ describe('renderExplanation — Dutch', () => {
     });
     expect(renderExplanation(question, nl, 'nl')).toBe(
       'Duitsland, Spanje, Italië liggen allemaal in Europa, maar Egypte ligt in Afrika.'
+    );
+  });
+
+  it('localizes the flag-builder colour list', () => {
+    const question = q({
+      type: 'flag-builder',
+      explanationId: 'flagBuilderExp',
+      explanation: "France's flag has vertical bands: blue, white, red.",
+      explanationVars: { c_country: 'fr', o_orientation: 'vertical', cl_colours: 'blue,white,red' },
+    });
+    expect(renderExplanation(question, nl, 'nl')).toBe(
+      'De vlag van Frankrijk heeft verticaal banen: blauw, wit, rood.'
+    );
+  });
+
+  it('renders an In Common explanation with localized names (border/continent)', () => {
+    const question = q({
+      type: 'in-common',
+      explanationId: 'inCommonContinent',
+      explanation: 'Germany, Spain, France are all in Europe.',
+      explanationVars: { l_names: 'de,es,fr', k_trait: 'Europe' },
+    });
+    expect(renderExplanation(question, nl, 'nl')).toBe(
+      'Duitsland, Spanje, Frankrijk liggen allemaal in Europa.'
     );
   });
 

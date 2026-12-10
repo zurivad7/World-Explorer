@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -25,6 +26,7 @@ import type { Question } from '@/types';
 import { useGeoNames } from '@/i18n/useGeoNames';
 import { renderPrompt } from './promptText';
 import { renderExplanation } from './explanationText';
+import { resolveVars } from './renderVars';
 import { getGameModeMeta } from './gameModes';
 import { WAGER_TIERS, scoreBet } from './bet';
 import {
@@ -47,15 +49,26 @@ function labelForOption(
   question: Question,
   option: string,
   nameOf: (id: string) => string,
-  continentOf: (name: string) => string
+  continentOf: (name: string) => string,
+  colourOf: (name: string) => string,
+  t: TFunction,
+  lang: string
 ): string {
   const kind = optionKind(question);
   if (kind === 'country-name' || kind === 'country-flag') {
     return nameOf(option);
   }
-  if (kind === 'colours') return option.split('-').join(', ');
+  if (kind === 'colours') return option.split('-').map(colourOf).join(', ');
   // Continent Challenge options are continent names — localize them.
   if (question.type === 'continent-challenge') return continentOf(option);
+  // Find the Lie / In Common: free-text statement options carry a localized template.
+  const desc = question.optionTexts?.[option];
+  if (desc) {
+    return t(`quizgen.statement.${desc.id}`, {
+      ...resolveVars(desc.vars, t, lang),
+      defaultValue: option,
+    });
+  }
   return option;
 }
 
@@ -68,6 +81,7 @@ export function QuizScreen() {
     return c ? countryName(c) : id;
   };
   const continentOf = (continent: string): string => t(`geo.continents.${continent}`, continent);
+  const colourOf = (colour: string): string => t(`quizgen.colour.${colour}`, colour);
   const { mode, countryId } = useParams<{ mode: string; countryId: string }>();
   const { profile } = useProfile();
   const progress = useProgress();
@@ -398,10 +412,10 @@ export function QuizScreen() {
                 className={multiOptionClass(option)}
                 disabled={Boolean(feedback)}
                 aria-pressed={selected.has(option)}
-                aria-label={labelForOption(question, option, nameOf, continentOf)}
+                aria-label={labelForOption(question, option, nameOf, continentOf, colourOf, t, lang)}
                 onClick={() => toggleSelected(option)}
               >
-                {labelForOption(question, option, nameOf, continentOf)}
+                {labelForOption(question, option, nameOf, continentOf, colourOf, t, lang)}
               </button>
             ))}
           </div>
@@ -426,13 +440,13 @@ export function QuizScreen() {
               type="button"
               className={optionClass(option)}
               disabled={Boolean(feedback) || betLocked}
-              aria-label={labelForOption(question, option, nameOf, continentOf)}
+              aria-label={labelForOption(question, option, nameOf, continentOf, colourOf, t, lang)}
               onClick={() => choose(option)}
             >
               {kind === 'country-flag' ? (
                 <img
                   src={assetUrl(getCountryById(option)?.flagAsset ?? '')}
-                  alt={labelForOption(question, option, nameOf, continentOf)}
+                  alt={labelForOption(question, option, nameOf, continentOf, colourOf, t, lang)}
                   width={96}
                   height={72}
                 />
@@ -447,7 +461,7 @@ export function QuizScreen() {
                   ))}
                 </span>
               ) : (
-                labelForOption(question, option, nameOf, continentOf)
+                labelForOption(question, option, nameOf, continentOf, colourOf, t, lang)
               )}
             </button>
           ))}

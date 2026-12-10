@@ -194,6 +194,13 @@ export interface Question {
    * an unprefixed key → a literal string (e.g. a dialing code or currency name).
    */
   explanationVars?: Record<string, string>;
+  /**
+   * For games whose options are free-text statements (Find the Lie, In Common): a
+   * descriptor per option string so the UI can render it in the active language. Keyed by
+   * the exact English option string (which stays the stored `correctAnswer`); absent ⇒
+   * show the option string as-is.
+   */
+  optionTexts?: Record<string, { id: string; vars?: Record<string, string> }>;
   countryId?: string;
   /** Multiple subject countries to display (e.g. the flags in a "what's in common" question). */
   subjectIds?: string[];

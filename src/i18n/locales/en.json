@@ -342,11 +342,28 @@
       "gtkCurrency": "What money do people use in {{name}}?",
       "gtkPhone": "What is the phone dialing code for {{name}}?",
       "gtkInternet": "Which internet address ending belongs to {{name}}?",
-      "flagBuilder": "Put the colours in the right order to build the flag of {{name}} ({{orientation}})."
+      "flagBuilder": "Put the colours in the right order to build the flag of {{name}} ({{orientation}}).",
+      "geoDetective": "Which country am I? {{clues}}"
+    },
+    "clue": {
+      "continent": "It is in {{continent}}.",
+      "capital": "Its capital city is {{capital}}.",
+      "border": "It shares a border with {{name}}.",
+      "region": "Its region is {{region}}."
     },
     "orientation": {
       "horizontal": "horizontal",
       "vertical": "vertical"
+    },
+    "colour": {
+      "red": "red",
+      "white": "white",
+      "blue": "blue",
+      "green": "green",
+      "orange": "orange",
+      "black": "black",
+      "gold": "gold",
+      "yellow": "yellow"
     },
     "explanation": {
       "closest": "{{nearest}} is the closest to {{country}} of these four.",
@@ -371,7 +388,41 @@
       "gtkCurrencyExp": "{{country}} uses the {{trait}}.",
       "gtkPhoneExp": "To phone {{country}}, you dial {{trait}}.",
       "gtkInternetExp": "Websites from {{country}} can end in {{trait}}.",
-      "flagBuilderExp": "{{country}}'s flag has {{orientation}} bands: {{trait}}."
+      "flagBuilderExp": "{{country}}'s flag has {{orientation}} bands: {{colours}}.",
+      "whyCapital": "{{country}}'s capital is actually {{capital}}.",
+      "whyContinent": "{{country}} is actually in {{continent}}.",
+      "whyBorder": "{{country}} does not share a land border with {{neighbour}}.",
+      "whyLandlocked": "{{country}} is actually landlocked.",
+      "whyCoast": "{{country}} actually has a sea coast.",
+      "inCommonContinent": "{{names}} are all in {{trait}}.",
+      "inCommonCurrency": "{{names}} all use the {{trait}}.",
+      "inCommonLanguage": "{{names}} all speak {{trait}}.",
+      "inCommonNorth": "{{names}} are all north of the equator.",
+      "inCommonSouth": "{{names}} are all south of the equator.",
+      "inCommonEast": "{{names}} are all east of the Prime Meridian (Eastern Hemisphere).",
+      "inCommonWest": "{{names}} are all west of the Prime Meridian (Western Hemisphere).",
+      "inCommonTropics": "{{names}} all lie in the tropics, close to the equator.",
+      "inCommonLandlocked": "{{names}} are all landlocked, with no sea coast.",
+      "inCommonCoast": "{{names}} all have a sea coast."
+    },
+    "statement": {
+      "factCapital": "{{country}}'s capital city is {{capital}}.",
+      "factContinent": "{{country}} is in {{continent}}.",
+      "factCoast": "{{country}} has a sea coast.",
+      "factLandlocked": "{{country}} is landlocked, with no sea coast.",
+      "factLongCoast": "{{country}} has a long sea coast.",
+      "factBorder": "{{country}} shares a land border with {{neighbour}}.",
+      "factCurrency": "{{country}} uses the {{trait}}.",
+      "stmtContinent": "They are all in {{trait}}.",
+      "stmtCurrency": "They all use the {{trait}}.",
+      "stmtLanguage": "They all speak {{trait}}.",
+      "stmtNorth": "They are all north of the equator.",
+      "stmtSouth": "They are all south of the equator.",
+      "stmtEast": "They are all east of the Prime Meridian (Eastern Hemisphere).",
+      "stmtWest": "They are all west of the Prime Meridian (Western Hemisphere).",
+      "stmtTropics": "They all lie in the tropics, close to the equator.",
+      "stmtLandlocked": "They are all landlocked, with no sea coast.",
+      "stmtCoast": "They all have a sea coast."
     }
   }
 }

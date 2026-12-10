@@ -163,6 +163,26 @@ test('Country Letters plays in Dutch (letter game is language-aware)', async ({ 
   await expect(page.getByRole('status')).toContainText(/geen land dat we kennen/i);
 });
 
+test('Find the Lie statement options render in Dutch', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  await page.getByRole('banner').getByLabel(/language/i).selectOption('nl');
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Spelen', exact: true })
+    .click();
+  await page.getByText('Vind de leugen').click();
+
+  // The prompt is Dutch, there are three statement options, and none shows the English
+  // "is in" phrasing (the Dutch continent statement says "ligt in").
+  await expect(page.locator('.quiz-prompt')).toContainText(/zijn waar en één is onwaar/i);
+  const options = page.locator('.quiz-options .quiz-option');
+  await expect(options).toHaveCount(3);
+  await expect(options.filter({ hasText: / is in / })).toHaveCount(0);
+});
+
 test('Map and country detail chrome are translated to Dutch', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /8–10/i }).click();

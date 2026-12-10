@@ -47,10 +47,12 @@ Multi-language support. English stays the default and is unchanged; Dutch (`nl`)
 opt-in. This covers the **infrastructure**, the app shell and first-run journey, the
 language pickers (onboarding, settings, Home, and a compact one in the global header),
 the **in-game and gameplay screens**, the **country detail and map screens**, the
-**country and capital names** (all 194), the **letter-composition Speed Runs**, and the
-**generated question prompts and explanations**. Nearly all user-facing copy now renders
-in Dutch; the small remainder (Find the Lie / In Common free-text statements, Geography
-Detective clues, and a few embedded vocabulary words) is noted under Deferred below.
+**country and capital names** (all 194), the **letter-composition Speed Runs**, the
+**generated question prompts and explanations**, the reasoning games **Find the Lie** and
+**In Common** (their statement options included), **Geography Detective** clues, and the
+**flag colours**. Every user-facing *sentence* now renders in Dutch; the only English that
+remains is the **language and currency vocabulary words** embedded inside otherwise-Dutch
+sentences (e.g. "Seychellen gebruikt de **Seychellois rupee**"), left as data (see Deferred).
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -121,10 +123,17 @@ Detective clues, and a few embedded vocabulary words) is noted under Deferred be
   ([`src/features/games/explanationText.ts`](src/features/games/explanationText.ts)) rebuilds
   the explanation from `quizgen.explanation.*` templates + localized names, with the baked
   English explanation as the fallback. 2,949 of 3,341 explanations are templated (the
-  remaining 392 are Find the Lie, In Common, and the 4 capitals with free-text notes).
-  Embedded vocabulary (currency/language names, flag colours) stays English inside the Dutch
-  sentence. A unit test asserts **every** question's prompt and explanation render
-  byte-identical to the baked English string.
+  remaining 4 are the capitals with free-text notes). A unit test asserts **every**
+  question's prompt, explanation and statement option render byte-identical to the baked
+  English string.
+- **Reasoning games, clues & colours (the last content slice).** **Find the Lie** and **In
+  Common** build their options from free-text *statement* sentences, so each statement now
+  carries a structured descriptor (`optionTexts[option] = { id, vars }`); the UI renders it
+  via `quizgen.statement.*` and the explanation via `quizgen.explanation.*`. **Geography
+  Detective**'s prompt is rebuilt from three structured clues (`quizgen.clue.*`). **Flag
+  colours** are translated via `quizgen.colour.*` (flag-builder options and explanation). A
+  shared `renderVars` helper resolves the prefixed vars for prompts, explanations and
+  statements (adding `r_` region, `cl_` colour-list).
 - **Letter-composition Speed Runs (language-aware).** Country Letters, Letter Count Blitz
   and Capital Letters are built on which letters a name/capital contains, so they must run
   over the **localized** names. `countryLetters.ts`, `letterCount.ts` and `capitalLetters.ts`
@@ -134,12 +143,12 @@ Detective clues, and a few embedded vocabulary words) is noted under Deferred be
   the answer set, the letter/length matching, and the chips all follow the Dutch names (e.g.
   "D" accepts *Duitsland*; "Peking" counts under P), and the resolver accepts the English name
   too. Guarded by `tests/unit/games/letterGamesI18n.test.ts`.
-- **Deferred (small remainder).** (1) **Find the Lie** and **In Common** — their options
-  are free-text statement sentences generated from many templates (and the false-statement
-  builders), so both the options and their explanations stay English until those are given
-  the structured-id treatment. (2) **Geography Detective** prompt clues. (3) A few embedded
-  **vocabulary** words inside otherwise-Dutch sentences: language names, currency names and
-  flag-colour words (e.g. "In Frankrijk spreekt men French"), which are authored data.
+- **Deferred (vocabulary only).** The sole remaining English is the **language** (141) and
+  **currency** (142) *names* embedded inside otherwise-Dutch sentences — e.g. "In Frankrijk
+  spreekt men **French**", "Seychellen gebruikt de **Seychellois rupee**". These are a large
+  set of mostly-obscure proper nouns treated as authored data; a partial table would make
+  mixed-language option lists, so they are left English until a full `vocab.*` table is
+  authored (the same approach as the country names). Everything structural is translated.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
@@ -148,7 +157,7 @@ Detective clues, and a few embedded vocabulary words) is noted under Deferred be
   gameplay chrome render in Dutch (prompt **and** explanation), and that the map + country
   detail (incl. translated continent/region and localized country/capital names) render in
   Dutch. `tests/unit/games/{promptText,explanationText}.test.ts` guard English byte-identity.
-- **Gate** — typecheck, lint, 229 unit tests, `validate:content`, 68 e2e (Chromium +
+- **Gate** — typecheck, lint, 233 unit tests, `validate:content`, 69 e2e (Chromium +
   mobile-safari), and the production PWA build all green. (The pre-existing country-quiz
   e2e flake — the detail route races the profile gate after onboarding — is masked by CI's
   `retries: 2`.)

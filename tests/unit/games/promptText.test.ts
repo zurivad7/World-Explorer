@@ -72,6 +72,18 @@ describe('renderPrompt', () => {
     expect(renderPrompt(question, nl, 'nl')).toBe('Which country am I? It is in Europe.');
   });
 
+  it('builds the Geography Detective clue prompt in Dutch', () => {
+    const question = q({
+      type: 'geography-detective',
+      promptId: 'geoDetective',
+      promptVars: { k_continent: 'Europe', p_capital: 'fr', clue3kind: 'border', c_clue3: 'de' },
+      prompt: 'Which country am I? It is in Europe. Its capital city is Paris. It shares a border with Germany.',
+    });
+    expect(renderPrompt(question, nl, 'nl')).toBe(
+      'Welk land ben ik? Het ligt in Europa. De hoofdstad is Parijs. Het grenst aan Duitsland.'
+    );
+  });
+
   it('renders static prompts (no country) in the active language', () => {
     const question = q({
       type: 'in-common',
