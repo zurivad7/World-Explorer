@@ -175,6 +175,8 @@ function makeClosest(c: Country, countries: Country[]): Question | null {
     options,
     correctAnswer: nearest.x.id,
     explanation: `${nearest.x.name} is the closest to ${c.name} of these four.`,
+    explanationId: 'closest',
+    explanationVars: { c_nearest: nearest.x.id, c_country: c.id },
     countryId: c.id,
     active: true,
     source: SOURCE,
@@ -225,6 +227,8 @@ function makeBorderBattle(
     options,
     correctAnswer: encodeSelection(correctIds),
     explanation: `${c.name} shares a land border with ${correctPick.map((x) => x.name).join(', ')}.`,
+    explanationId: 'borderBattle',
+    explanationVars: { c_country: c.id, l_list: correctPick.map((x) => x.id).join(',') },
     countryId: c.id,
     active: true,
     source: SOURCE,
@@ -269,6 +273,8 @@ function makeMeetTheNeighbours(
     options,
     correctAnswer: c.id,
     explanation: `${c.name} borders both ${n1.name} and ${n2.name}.`,
+    explanationId: 'meetNeighbours',
+    explanationVars: { c_country: c.id, c_n1: n1.id, c_n2: n2.id },
     countryId: c.id,
     subjectIds: [n1.id, n2.id],
     active: true,
@@ -279,6 +285,8 @@ function makeMeetTheNeighbours(
 interface OddGroup {
   group: Country[];
   explanation: string;
+  explanationId: string;
+  explanationVars: Record<string, string>;
 }
 
 /**
@@ -293,6 +301,12 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
     `odd-${c.id}`
   );
   const names = (g: Country[]): string => g.map((x) => x.name).join(', ');
+  // Country vars shared by every odd-one-out explanation: the group (localized + joined)
+  // and the odd country.
+  const baseVars = (g: Country[]): Record<string, string> => ({
+    l_group: g.map((x) => x.id).join(','),
+    c_country: c.id,
+  });
 
   const byContinent = (): OddGroup | null => {
     const continents = seededShuffle(
@@ -302,7 +316,12 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
     for (const continent of continents) {
       const g = pool.filter((x) => x.continent === continent).slice(0, 3);
       if (g.length === 3) {
-        return { group: g, explanation: `${names(g)} are all in ${continent}, but ${c.name} is in ${c.continent}.` };
+        return {
+          group: g,
+          explanation: `${names(g)} are all in ${continent}, but ${c.name} is in ${c.continent}.`,
+          explanationId: 'oddContinent',
+          explanationVars: { ...baseVars(g), k_trait: continent, k_countryTrait: c.continent },
+        };
       }
     }
     return null;
@@ -322,6 +341,12 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
         return {
           group: g,
           explanation: `${names(g)} all use the ${g[0]!.currency!.name}, but ${c.name} uses the ${c.currency.name}.`,
+          explanationId: 'oddCurrency',
+          explanationVars: {
+            ...baseVars(g),
+            trait: g[0]!.currency!.name,
+            countryTrait: c.currency.name,
+          },
         };
       }
     }
@@ -342,7 +367,12 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
     for (const lang of seededShuffle([...buckets.keys()], `odd-lang-${c.id}`)) {
       const g = buckets.get(lang)!.slice(0, 3);
       if (g.length === 3) {
-        return { group: g, explanation: `${names(g)} all speak ${lang}, but ${c.name} does not.` };
+        return {
+          group: g,
+          explanation: `${names(g)} all speak ${lang}, but ${c.name} does not.`,
+          explanationId: 'oddLanguage',
+          explanationVars: { ...baseVars(g), trait: lang },
+        };
       }
     }
     return null;
@@ -358,6 +388,8 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
       explanation: cNorth
         ? `${names(g)} are all south of the equator, but ${c.name} is north of it.`
         : `${names(g)} are all north of the equator, but ${c.name} is south of it.`,
+      explanationId: cNorth ? 'oddHemisphereSouth' : 'oddHemisphereNorth',
+      explanationVars: baseVars(g),
     };
   };
 
@@ -370,6 +402,8 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
       explanation: want
         ? `${names(g)} are all landlocked, but ${c.name} has a sea coast.`
         : `${names(g)} all have a sea coast, but ${c.name} is landlocked.`,
+      explanationId: want ? 'oddLandlocked' : 'oddCoast',
+      explanationVars: baseVars(g),
     };
   };
 
@@ -397,6 +431,8 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
     options,
     correctAnswer: c.id,
     explanation: built.explanation,
+    explanationId: built.explanationId,
+    explanationVars: built.explanationVars,
     countryId: c.id,
     active: true,
     source: SOURCE,
@@ -749,6 +785,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.id,
         explanation: `This is the flag of ${c.name}. Its capital is ${c.capital} and it is in ${c.continent}.`,
+        explanationId: 'flagToCountryExp',
+        explanationVars: { c_country: c.id, p_capital: c.id, k_continent: c.continent },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -771,6 +809,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.id,
         explanation: `${c.name}'s flag is shown. Its capital is ${c.capital}.`,
+        explanationId: 'countryToFlagExp',
+        explanationVars: { c_country: c.id, p_capital: c.id },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -812,6 +852,13 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.capital,
         explanation,
+        // The capitalNote is authored free text, so only the plain form is templatable.
+        ...(c.capitalNote
+          ? {}
+          : {
+              explanationId: 'countryToCapitalExp',
+              explanationVars: { c_country: c.id, p_capital: c.id },
+            }),
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -834,6 +881,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.id,
         explanation: `${c.capital} is the capital of ${c.name}.`,
+        explanationId: 'capitalExp',
+        explanationVars: { p_capital: c.id, c_country: c.id },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -861,6 +910,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.continent,
         explanation: `${c.name} is in ${c.continent}.`,
+        explanationId: 'continentExp',
+        explanationVars: { c_country: c.id, k_continent: c.continent },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -883,6 +934,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.id,
         explanation: `${c.name} is in ${c.continent}. Its capital is ${c.capital}.`,
+        explanationId: 'findItExp',
+        explanationVars: { c_country: c.id, k_continent: c.continent, p_capital: c.id },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -914,6 +967,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.id,
         explanation: `The answer is ${c.name}, in ${c.continent}, capital ${c.capital}.`,
+        explanationId: 'geoDetectiveExp',
+        explanationVars: { c_country: c.id, k_continent: c.continent, p_capital: c.id },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -936,6 +991,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         options,
         correctAnswer: c.id,
         explanation: `This is the outline of ${c.name}, in ${c.continent}. Its capital is ${c.capital}.`,
+        explanationId: 'shapeExp',
+        explanationVars: { c_country: c.id, k_continent: c.continent, p_capital: c.id },
         countryId: c.id,
         active: true,
         source: SOURCE,
@@ -966,6 +1023,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
           options,
           correctAnswer: correct,
           explanation: `In ${c.name}, people speak ${spoken}.`,
+          explanationId: 'gtkLanguageExp',
+          explanationVars: { c_country: c.id, trait: spoken },
           countryId: c.id,
           active: true,
           source: SOURCE,
@@ -997,6 +1056,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
           options,
           correctAnswer: correct,
           explanation: `${c.name} uses the ${correct}${symbol}.`,
+          explanationId: 'gtkCurrencyExp',
+          explanationVars: { c_country: c.id, trait: `${correct}${symbol}` },
           countryId: c.id,
           active: true,
           source: SOURCE,
@@ -1027,6 +1088,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
           options,
           correctAnswer: correct,
           explanation: `To phone ${c.name}, you dial ${correct}.`,
+          explanationId: 'gtkPhoneExp',
+          explanationVars: { c_country: c.id, trait: correct },
           countryId: c.id,
           active: true,
           source: SOURCE,
@@ -1057,6 +1120,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
           options,
           correctAnswer: correct,
           explanation: `Websites from ${c.name} can end in ${correct}.`,
+          explanationId: 'gtkInternetExp',
+          explanationVars: { c_country: c.id, trait: correct },
           countryId: c.id,
           active: true,
           source: SOURCE,
@@ -1127,6 +1192,12 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
       options,
       correctAnswer: correct,
       explanation: `${c.name}'s flag has ${template.orientation} bands: ${template.stripes.join(', ')}.`,
+      explanationId: 'flagBuilderExp',
+      explanationVars: {
+        c_country: c.id,
+        o_orientation: template.orientation,
+        trait: template.stripes.join(', '),
+      },
       countryId: c.id,
       active: true,
       source: SOURCE,

@@ -24,6 +24,7 @@ import {
 import type { Question } from '@/types';
 import { useGeoNames } from '@/i18n/useGeoNames';
 import { renderPrompt } from './promptText';
+import { renderExplanation } from './explanationText';
 import { getGameModeMeta } from './gameModes';
 import { WAGER_TIERS, scoreBet } from './bet';
 import {
@@ -274,6 +275,7 @@ export function QuizScreen() {
   if (!question) return null;
 
   const promptText = renderPrompt(question, t, lang);
+  const explanationText = renderExplanation(question, t, lang);
   const total = session.questions.length;
   const number = session.index + 1;
   const kind = optionKind(question);
@@ -465,7 +467,7 @@ export function QuizScreen() {
               {t('games.quiz.points', { points: betDelta >= 0 ? `+${betDelta}` : betDelta })}
             </p>
           ) : null}
-          <p className="quiz-feedback__explanation">{feedback.result.explanation}</p>
+          <p className="quiz-feedback__explanation">{explanationText}</p>
           <button type="button" className="button button--primary" onClick={goNext}>
             {number >= total ? t('games.quiz.seeResults') : t('games.quiz.next')}
           </button>
