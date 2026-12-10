@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from '@/i18n';
 import { SpeakButton } from '@/components/SpeakButton';
 
 const realSpeech = (globalThis as { speechSynthesis?: unknown }).speechSynthesis;
@@ -36,12 +37,28 @@ describe('SpeakButton', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('speaks the text when supported and clicked', async () => {
+  it('speaks the text when supported and clicked, with an English voice by default', async () => {
     const { speak } = stubSpeech();
     const user = userEvent.setup();
     render(<SpeakButton text="Paris" label="Paris" />);
     const button = screen.getByRole('button', { name: /hear how to say paris/i });
     await user.click(button);
     expect(speak).toHaveBeenCalledOnce();
+    expect((speak.mock.calls[0]![0] as { lang: string }).lang).toBe('en-US');
+  });
+
+  it('requests a Dutch voice when the UI language is Dutch', async () => {
+    await i18n.changeLanguage('nl');
+    try {
+      const { speak } = stubSpeech();
+      const user = userEvent.setup();
+      render(<SpeakButton text="Parijs" label="Parijs" />);
+      // Label is localized too, so match the Dutch aria-label.
+      const button = screen.getByRole('button', { name: /hoor hoe je parijs zegt/i });
+      await user.click(button);
+      expect((speak.mock.calls[0]![0] as { lang: string }).lang).toBe('nl-NL');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });
