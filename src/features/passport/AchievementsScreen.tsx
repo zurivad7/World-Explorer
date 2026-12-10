@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { achievements, getCountriesByContinent, getCountryById } from '@/data';
 import { earnedAchievementIds, type AchievementContext } from '@/lib/game-engine';
@@ -6,6 +7,7 @@ import { CONTINENTS, type Continent } from '@/types';
 
 /** S09 Achievements — badge grid with earned/locked state (PRD §9, §13, FR-013). */
 export function AchievementsScreen() {
+  const { t } = useTranslation();
   const { discoveredCountryIds, topicMastery, stats } = useProgress();
 
   const byContinent = getCountriesByContinent();
@@ -29,7 +31,10 @@ export function AchievementsScreen() {
   const earnedCount = earned.size;
 
   return (
-    <Screen title="Badges" subtitle={`${earnedCount} of ${achievements.length} earned.`}>
+    <Screen
+      title={t('passport.badgesTitle')}
+      subtitle={t('passport.badgesSubtitle', { count: earnedCount, total: achievements.length })}
+    >
       <div className="badge-grid">
         {achievements.map((a) => {
           const isEarned = earned.has(a.id);
@@ -38,9 +43,11 @@ export function AchievementsScreen() {
               <span className="badge__icon" aria-hidden="true">
                 {isEarned ? a.icon : '🔒'}
               </span>
-              <span className="badge__name">{a.name}</span>
-              <span className="badge__desc">{a.description}</span>
-              <span className="badge__status">{isEarned ? '✓ Earned' : 'Locked'}</span>
+              <span className="badge__name">{t(`passport.badge.${a.id}.name`, a.name)}</span>
+              <span className="badge__desc">{t(`passport.badge.${a.id}.desc`, a.description)}</span>
+              <span className="badge__status">
+                {isEarned ? t('passport.earned') : t('passport.locked')}
+              </span>
             </div>
           );
         })}

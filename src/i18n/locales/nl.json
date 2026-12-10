@@ -69,6 +69,48 @@
       "other": "Zoek een installatie-icoon in de adresbalk van je browser, of open het browsermenu en kies “World Explorer installeren”."
     }
   },
+  "passport": {
+    "title": "Mijn paspoort",
+    "subtitle": "Je hebt {{count}} van de {{total}} landen ontdekt.",
+    "badges": "Insignes",
+    "myProgress": "Mijn voortgang",
+    "stamps": "Stempels",
+    "stampsEmpty": "Beantwoord vragen goed om een stempel te verdienen voor elk land dat je ontdekt.",
+    "playAGame": "Speel een spel →",
+    "badgesTitle": "Insignes",
+    "badgesSubtitle": "{{count}} van de {{total}} verdiend.",
+    "earned": "✓ Verdiend",
+    "locked": "Vergrendeld",
+    "badge": {
+      "flag-finder": { "name": "Vlaggenvinder", "desc": "Beheers het onderwerp vlaggen." },
+      "capital-collector": { "name": "Hoofdstedenverzamelaar", "desc": "Beheers het onderwerp hoofdsteden." },
+      "continent-explorer": { "name": "Continentenontdekker", "desc": "Beheers het onderwerp continenten." },
+      "map-master": { "name": "Kaartmeester", "desc": "Beheers het vinden van landen op de kaart." },
+      "globe-trotter": { "name": "Wereldreiziger", "desc": "Ontdek landen op elk continent." }
+    }
+  },
+  "progress": {
+    "title": "Mijn voortgang",
+    "subtitle": "Zie waar je goed in bent en wat je hierna kunt oefenen.",
+    "empty": "Speel wat spellen, dan verschijnen hier je sterke punten en recente activiteit.",
+    "topicStrengths": "Sterke onderwerpen",
+    "mastered": "⭐ Beheerst",
+    "practiseNext": "Hierna oefenen",
+    "recentActivity": "Recente activiteit",
+    "modeDaily": "Dagelijkse uitdaging",
+    "modeCountry": "Landquiz",
+    "modeSpeedrun": "Speed Run",
+    "topics": {
+      "flags": "Vlaggen",
+      "capitals": "Hoofdsteden",
+      "continents": "Continenten",
+      "location": "Vinden op de kaart",
+      "clues": "Aardrijkskundige aanwijzingen",
+      "facts": "Goed om te weten",
+      "shapes": "Landvormen",
+      "reasoning": "Redeneren"
+    }
+  },
   "games": {
     "common": {
       "back": "Terug",

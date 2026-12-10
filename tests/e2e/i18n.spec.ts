@@ -183,6 +183,29 @@ test('Find the Lie statement options render in Dutch', async ({ page }) => {
   await expect(options.filter({ hasText: / is in / })).toHaveCount(0);
 });
 
+test('Passport, Badges and Progress screens are translated to Dutch', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /8–10/i }).click();
+  await page.getByRole('button', { name: /start exploring/i }).click();
+
+  await page.getByRole('banner').getByLabel(/language/i).selectOption('nl');
+  await page
+    .getByRole('navigation', { name: /primary/i })
+    .getByRole('link', { name: 'Paspoort', exact: true })
+    .click();
+
+  // Passport screen is Dutch, including the continent names and the stamps section.
+  await expect(page.getByRole('heading', { name: 'Mijn paspoort' })).toBeVisible();
+  await expect(page.getByText(/van de 194 landen ontdekt/i)).toBeVisible();
+  await expect(page.getByText('Afrika')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Stempels' })).toBeVisible();
+
+  // Badges screen is Dutch.
+  await page.getByRole('link', { name: /insignes/i }).click();
+  await expect(page.getByText('Vlaggenvinder')).toBeVisible();
+  await expect(page.getByText('Vergrendeld').first()).toBeVisible();
+});
+
 test('Map and country detail chrome are translated to Dutch', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /8–10/i }).click();

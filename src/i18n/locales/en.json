@@ -69,6 +69,48 @@
       "other": "Look for an install icon in your browser’s address bar, or open the browser menu and choose “Install World Explorer”."
     }
   },
+  "passport": {
+    "title": "My Passport",
+    "subtitle": "You have discovered {{count}} of {{total}} countries.",
+    "badges": "Badges",
+    "myProgress": "My Progress",
+    "stamps": "Stamps",
+    "stampsEmpty": "Answer questions correctly to earn a stamp for each country you discover.",
+    "playAGame": "Play a game →",
+    "badgesTitle": "Badges",
+    "badgesSubtitle": "{{count}} of {{total}} earned.",
+    "earned": "✓ Earned",
+    "locked": "Locked",
+    "badge": {
+      "flag-finder": { "name": "Flag Finder", "desc": "Master the flags topic." },
+      "capital-collector": { "name": "Capital Collector", "desc": "Master the capitals topic." },
+      "continent-explorer": { "name": "Continent Explorer", "desc": "Master the continents topic." },
+      "map-master": { "name": "Map Master", "desc": "Master finding countries on the map." },
+      "globe-trotter": { "name": "Globe Trotter", "desc": "Discover countries on every continent." }
+    }
+  },
+  "progress": {
+    "title": "My Progress",
+    "subtitle": "See what you're great at and what to practise next.",
+    "empty": "Play some games and your strengths and recent activity appear here.",
+    "topicStrengths": "Topic strengths",
+    "mastered": "⭐ Mastered",
+    "practiseNext": "Practise next",
+    "recentActivity": "Recent activity",
+    "modeDaily": "Daily Challenge",
+    "modeCountry": "Country Quiz",
+    "modeSpeedrun": "Speed Run",
+    "topics": {
+      "flags": "Flags",
+      "capitals": "Capitals",
+      "continents": "Continents",
+      "location": "Finding on the map",
+      "clues": "Geography clues",
+      "facts": "Good to know",
+      "shapes": "Country shapes",
+      "reasoning": "Reasoning"
+    }
+  },
   "games": {
     "common": {
       "back": "Back",

@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { paths } from '@/app/routes';
 import { getCountriesByContinent } from '@/data';
 import { assetUrl } from '@/lib/assets';
 import { useProgress } from '@/app/providers/ProgressProvider';
+import { useGeoNames } from '@/i18n/useGeoNames';
 import { CONTINENTS } from '@/types';
 
 /**
@@ -11,27 +13,29 @@ import { CONTINENTS } from '@/types';
  * Reads discovered countries from persisted progress.
  */
 export function PassportScreen() {
+  const { t } = useTranslation();
+  const { countryName, lang } = useGeoNames();
   const { discoveredCountryIds } = useProgress();
   const byContinent = getCountriesByContinent();
 
   const discoveredCountries = [...byContinent.values()]
     .flat()
     .filter((c) => discoveredCountryIds.has(c.id))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => countryName(a).localeCompare(countryName(b), lang));
 
   const total = [...byContinent.values()].reduce((n, list) => n + list.length, 0);
 
   return (
     <Screen
-      title="My Passport"
-      subtitle={`You have discovered ${discoveredCountryIds.size} of ${total} countries.`}
+      title={t('passport.title')}
+      subtitle={t('passport.subtitle', { count: discoveredCountryIds.size, total })}
     >
       <div className="filter-row">
         <Link to={paths.achievements} className="chip">
-          🏅 Badges
+          🏅 {t('passport.badges')}
         </Link>
         <Link to={paths.progress} className="chip">
-          📈 My Progress
+          📈 {t('passport.myProgress')}
         </Link>
       </div>
 
@@ -44,7 +48,7 @@ export function PassportScreen() {
           return (
             <li key={continent} className="continent-progress__row">
               <div className="continent-progress__head">
-                <span>{continent}</span>
+                <span>{t(`geo.continents.${continent}`, continent)}</span>
                 <span className="continent-progress__count">
                   {found} / {countries.length}
                 </span>
@@ -57,18 +61,18 @@ export function PassportScreen() {
         })}
       </ul>
 
-      <h2 className="section-heading">Stamps</h2>
+      <h2 className="section-heading">{t('passport.stamps')}</h2>
       {discoveredCountries.length === 0 ? (
         <p className="empty-state">
-          Answer questions correctly to earn a stamp for each country you discover.{' '}
-          <Link to={paths.play}>Play a game →</Link>
+          {t('passport.stampsEmpty')}{' '}
+          <Link to={paths.play}>{t('passport.playAGame')}</Link>
         </p>
       ) : (
         <div className="stamp-grid">
           {discoveredCountries.map((c) => (
-            <Link key={c.id} to={paths.country(c.id)} className="stamp" title={c.name}>
+            <Link key={c.id} to={paths.country(c.id)} className="stamp" title={countryName(c)}>
               <img src={assetUrl(c.flagAsset)} alt="" width={44} height={33} loading="lazy" />
-              <span className="stamp__name">{c.name}</span>
+              <span className="stamp__name">{countryName(c)}</span>
             </Link>
           ))}
         </div>
