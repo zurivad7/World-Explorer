@@ -385,7 +385,7 @@
       "geoDetectiveExp": "Het antwoord is {{country}}, in {{continent}}, hoofdstad {{capital}}.",
       "shapeExp": "Dit is de omtrek van {{country}}, in {{continent}}. De hoofdstad is {{capital}}.",
       "gtkLanguageExp": "In {{country}} spreekt men {{trait}}.",
-      "gtkCurrencyExp": "{{country}} gebruikt de {{trait}}.",
+      "gtkCurrencyExp": "{{country}} gebruikt de {{name}}{{sym}}.",
       "gtkPhoneExp": "Om {{country}} te bellen, draai je {{trait}}.",
       "gtkInternetExp": "Websites uit {{country}} kunnen eindigen op {{trait}}.",
       "flagBuilderExp": "De vlag van {{country}} heeft {{orientation}} banen: {{colours}}.",

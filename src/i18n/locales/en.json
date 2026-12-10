@@ -385,7 +385,7 @@
       "geoDetectiveExp": "The answer is {{country}}, in {{continent}}, capital {{capital}}.",
       "shapeExp": "This is the outline of {{country}}, in {{continent}}. Its capital is {{capital}}.",
       "gtkLanguageExp": "In {{country}}, people speak {{trait}}.",
-      "gtkCurrencyExp": "{{country}} uses the {{trait}}.",
+      "gtkCurrencyExp": "{{country}} uses the {{name}}{{sym}}.",
       "gtkPhoneExp": "To phone {{country}}, you dial {{trait}}.",
       "gtkInternetExp": "Websites from {{country}} can end in {{trait}}.",
       "flagBuilderExp": "{{country}}'s flag has {{orientation}} bands: {{colours}}.",

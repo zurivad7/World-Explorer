@@ -344,8 +344,8 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
           explanationId: 'oddCurrency',
           explanationVars: {
             ...baseVars(g),
-            trait: g[0]!.currency!.name,
-            countryTrait: c.currency.name,
+            cur_trait: g[0]!.currency!.name,
+            cur_countryTrait: c.currency.name,
           },
         };
       }
@@ -371,7 +371,7 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
           group: g,
           explanation: `${names(g)} all speak ${lang}, but ${c.name} does not.`,
           explanationId: 'oddLanguage',
-          explanationVars: { ...baseVars(g), trait: lang },
+          explanationVars: { ...baseVars(g), lng_trait: lang },
         };
       }
     }
@@ -500,7 +500,7 @@ function makeFindTheLie(
       text: `${c.name} uses the ${c.currency.name}.`,
       cat: 'currency',
       id: 'factCurrency',
-      vars: { c_country: c.id, trait: c.currency.name },
+      vars: { c_country: c.id, cur_trait: c.currency.name },
     });
 
   const others = pickDistractors(c, countries, 5, index);
@@ -620,13 +620,13 @@ const STMT = {
     text: `They all use the ${n}.`,
     id: 'stmtCurrency',
     explId: 'inCommonCurrency',
-    vars: { trait: n },
+    vars: { cur_trait: n },
   }),
   language: (l: string): Statement => ({
     text: `They all speak ${l}.`,
     id: 'stmtLanguage',
     explId: 'inCommonLanguage',
-    vars: { trait: l },
+    vars: { lng_trait: l },
   }),
   north: (): Statement => ({
     text: 'They are all north of the equator.',
@@ -1166,7 +1166,7 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
           correctAnswer: correct,
           explanation: `In ${c.name}, people speak ${spoken}.`,
           explanationId: 'gtkLanguageExp',
-          explanationVars: { c_country: c.id, trait: spoken },
+          explanationVars: { c_country: c.id, lngl_trait: c.languages.join(',') },
           countryId: c.id,
           active: true,
           source: SOURCE,
@@ -1199,7 +1199,7 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
           correctAnswer: correct,
           explanation: `${c.name} uses the ${correct}${symbol}.`,
           explanationId: 'gtkCurrencyExp',
-          explanationVars: { c_country: c.id, trait: `${correct}${symbol}` },
+          explanationVars: { c_country: c.id, cur_name: correct, sym: symbol },
           countryId: c.id,
           active: true,
           source: SOURCE,

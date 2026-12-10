@@ -50,9 +50,10 @@ the **in-game and gameplay screens**, the **country detail and map screens**, th
 **country and capital names** (all 194), the **letter-composition Speed Runs**, the
 **generated question prompts and explanations**, the reasoning games **Find the Lie** and
 **In Common** (their statement options included), **Geography Detective** clues, and the
-**flag colours**. Every user-facing *sentence* now renders in Dutch; the only English that
-remains is the **language and currency vocabulary words** embedded inside otherwise-Dutch
-sentences (e.g. "Seychellen gebruikt de **Seychellois rupee**"), left as data (see Deferred).
+**flag colours**, and the **language and currency vocabulary** (all 141 + 142 names). Every
+user-facing *sentence* — and the vocabulary inside it — now renders in Dutch. The only
+English left is a handful of **authored free-text data** on the country-detail page (the
+"Did you know?" facts, the demonym and the notable-river name), noted under Deferred.
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -143,12 +144,16 @@ sentences (e.g. "Seychellen gebruikt de **Seychellois rupee**"), left as data (s
   the answer set, the letter/length matching, and the chips all follow the Dutch names (e.g.
   "D" accepts *Duitsland*; "Peking" counts under P), and the resolver accepts the English name
   too. Guarded by `tests/unit/games/letterGamesI18n.test.ts`.
-- **Deferred (vocabulary only).** The sole remaining English is the **language** (141) and
-  **currency** (142) *names* embedded inside otherwise-Dutch sentences — e.g. "In Frankrijk
-  spreekt men **French**", "Seychellen gebruikt de **Seychellois rupee**". These are a large
-  set of mostly-obscure proper nouns treated as authored data; a partial table would make
-  mixed-language option lists, so they are left English until a full `vocab.*` table is
-  authored (the same approach as the country names). Everything structural is translated.
+- **Language & currency vocabulary.** All 141 language and 142 currency names are translated
+  in [`src/i18n/vocab.ts`](src/i18n/vocab.ts) (keyed by the English name, English falls back
+  to the dataset). `localizedLanguage` / `localizedCurrency` feed `renderVars` (via the `lng_`,
+  `cur_`, `lngl_` prefixes) so the names render localized in the Good-to-know questions, the
+  odd-one-out / Find the Lie / In Common statements, and the country-detail "money"/"language"
+  rows. Guarded by `tests/unit/i18n/vocab.test.ts` (full coverage, no strays, English identity).
+- **Deferred (authored free-text).** The only English left is authored prose on the
+  country-detail page: the "Did you know?" facts (100 free-text sentences), the demonym
+  ("Inwoners heten: German") and the notable-river name ("Grote rivier: Rhine"). These are
+  free-text / proper-noun data fields, not templated content.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
@@ -157,7 +162,7 @@ sentences (e.g. "Seychellen gebruikt de **Seychellois rupee**"), left as data (s
   gameplay chrome render in Dutch (prompt **and** explanation), and that the map + country
   detail (incl. translated continent/region and localized country/capital names) render in
   Dutch. `tests/unit/games/{promptText,explanationText}.test.ts` guard English byte-identity.
-- **Gate** — typecheck, lint, 233 unit tests, `validate:content`, 69 e2e (Chromium +
+- **Gate** — typecheck, lint, 237 unit tests, `validate:content`, 70 e2e (Chromium +
   mobile-safari), and the production PWA build all green. (The pre-existing country-quiz
   e2e flake — the detail route races the profile gate after onboarding — is masked by CI's
   `retries: 2`.)

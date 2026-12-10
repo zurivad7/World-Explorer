@@ -6,13 +6,14 @@ import { paths } from '@/app/routes';
 import { getCountryById } from '@/data';
 import { assetUrl } from '@/lib/assets';
 import { useGeoNames } from '@/i18n/useGeoNames';
+import { localizedCurrency, localizedLanguage } from '@/i18n/vocab';
 import { LazyWorldMap } from '@/features/map/LazyWorldMap';
 import { formatLatLng } from './format';
 
 /** S04 Country Detail — flag, capital, continent, region, neighbours, facts (PRD §8, §13). */
 export function CountryDetailScreen() {
   const { t } = useTranslation();
-  const { countryName, capitalName } = useGeoNames();
+  const { countryName, capitalName, lang } = useGeoNames();
   const { id } = useParams<{ id: string }>();
   const country = id ? getCountryById(id) : undefined;
 
@@ -42,12 +43,15 @@ export function CountryDetailScreen() {
     goodToKnow.push({
       label: t('country.facts.money'),
       value: country.currency.symbol
-        ? `${country.currency.name} (${country.currency.symbol})`
-        : country.currency.name,
+        ? `${localizedCurrency(country.currency.name, lang)} (${country.currency.symbol})`
+        : localizedCurrency(country.currency.name, lang),
     });
   }
   if (country.languages.length > 0) {
-    goodToKnow.push({ label: t('country.facts.language'), value: country.languages.join(', ') });
+    goodToKnow.push({
+      label: t('country.facts.language'),
+      value: country.languages.map((l) => localizedLanguage(l, lang)).join(', '),
+    });
   }
   if (country.area > 0) {
     goodToKnow.push({ label: t('country.facts.landSize'), value: `${country.area.toLocaleString('en')} km²` });
