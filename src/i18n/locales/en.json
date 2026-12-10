@@ -7,7 +7,12 @@
     "settings": "Settings"
   },
   "app": {
-    "brandAria": "World Explorer — go to Home"
+    "brandAria": "World Explorer — go to Home",
+    "loading": "Loading…"
+  },
+  "speak": {
+    "ariaLabel": "Hear how to say {{name}}",
+    "title": "Hear “{{name}}”"
   },
   "footer": {
     "prompt": "Have feedback, an idea, or spotted a mistake?",
@@ -178,6 +183,7 @@
       "questionOf": "Question {{number}} of {{total}}",
       "points": "{{points}} points",
       "flagToIdentify": "Flag to identify",
+      "shapeAria": "Country outline to identify",
       "countriesInQuestion": "Countries in this question",
       "flagOf": "Flag of {{name}}",
       "mapHint": "Tap the country on the map, or use the buttons below.",
