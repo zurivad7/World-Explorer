@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { getCountryById } from '@/data';
 import { localizedCapitalName, localizedCountryName } from '@/i18n/geoNames';
+import { localizedCurrency, localizedLanguage } from '@/i18n/vocab';
 
 /**
  * Resolve prefixed template variables for the quiz content templates (prompts,
@@ -44,6 +45,15 @@ export function resolveVars(
         .split(',')
         .map((colour) => t(`quizgen.colour.${colour}`, colour))
         .join(', ');
+    } else if (key.startsWith('lngl_')) {
+      out[key.slice(5)] = value
+        .split(',')
+        .map((l) => localizedLanguage(l, lang))
+        .join(', ');
+    } else if (key.startsWith('lng_')) {
+      out[key.slice(4)] = localizedLanguage(value, lang);
+    } else if (key.startsWith('cur_')) {
+      out[key.slice(4)] = localizedCurrency(value, lang);
     } else {
       out[key] = value;
     }

@@ -27,6 +27,7 @@ import { useGeoNames } from '@/i18n/useGeoNames';
 import { renderPrompt } from './promptText';
 import { renderExplanation } from './explanationText';
 import { resolveVars } from './renderVars';
+import { localizedCurrency, localizedLanguage } from '@/i18n/vocab';
 import { getGameModeMeta } from './gameModes';
 import { WAGER_TIERS, scoreBet } from './bet';
 import {
@@ -61,6 +62,9 @@ function labelForOption(
   if (kind === 'colours') return option.split('-').map(colourOf).join(', ');
   // Continent Challenge options are continent names — localize them.
   if (question.type === 'continent-challenge') return continentOf(option);
+  // Good to know: language / currency name options are localized via the vocab table.
+  if (question.id.startsWith('good-to-know-language-')) return localizedLanguage(option, lang);
+  if (question.id.startsWith('good-to-know-currency-')) return localizedCurrency(option, lang);
   // Find the Lie / In Common: free-text statement options carry a localized template.
   const desc = question.optionTexts?.[option];
   if (desc) {
