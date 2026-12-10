@@ -50,10 +50,9 @@ the **in-game and gameplay screens**, the **country detail and map screens**, th
 **country and capital names** (all 194), the **letter-composition Speed Runs**, the
 **generated question prompts and explanations**, the reasoning games **Find the Lie** and
 **In Common** (their statement options included), **Geography Detective** clues, and the
-**flag colours**, and the **language and currency vocabulary** (all 141 + 142 names). Every
-user-facing *sentence* — and the vocabulary inside it — now renders in Dutch. The only
-English left is a handful of **authored free-text data** on the country-detail page (the
-"Did you know?" facts, the demonym and the notable-river name), noted under Deferred.
+**flag colours**, the **language and currency vocabulary** (all 141 + 142 names), and the
+last authored country-detail data — **demonyms** (192), **notable-river names** (45) and the
+**"Did you know?" facts** (100). **No user-facing English remains** when Dutch is selected.
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -150,10 +149,17 @@ English left is a handful of **authored free-text data** on the country-detail p
   `cur_`, `lngl_` prefixes) so the names render localized in the Good-to-know questions, the
   odd-one-out / Find the Lie / In Common statements, and the country-detail "money"/"language"
   rows. Guarded by `tests/unit/i18n/vocab.test.ts` (full coverage, no strays, English identity).
-- **Deferred (authored free-text).** The only English left is authored prose on the
-  country-detail page: the "Did you know?" facts (100 free-text sentences), the demonym
-  ("Inwoners heten: German") and the notable-river name ("Grote rivier: Rhine"). These are
-  free-text / proper-noun data fields, not templated content.
+- **Country-detail authored data (the final slice).** Demonyms (by country id),
+  notable-river names (by English name) and the 100 free-text "Did you know?" facts (by
+  English text) are translated in [`src/i18n/countryExtras.ts`](src/i18n/countryExtras.ts),
+  with `localizedDemonym` / `localizedRiver` / `localizedFact` used by `CountryDetailScreen`.
+  English falls back to the dataset. Guarded by `tests/unit/i18n/countryExtras.test.ts`
+  (full coverage + English identity). With this, the country-detail page is 100% Dutch.
+- **Adding another language.** The data now lives in a handful of keyed tables —
+  `geoNames.ts` (countries, capitals), `vocab.ts` (languages, currencies), `countryExtras.ts`
+  (demonyms, rivers, facts), the `geo.*` locale keys (continents, regions) and the
+  `quizgen.*` templates. A new language is: add its code to `LANGUAGES`, a `translation`
+  bundle, and an entry in each of those maps. No component changes.
 - **Tests pinned to English.** `tests/setup.ts` forces `i18n.changeLanguage('en')` so
   existing unit/component tests and all non-i18n e2e specs are unaffected.
   `tests/unit/i18n/locales.test.ts` enforces key-path parity, non-empty Dutch, and
@@ -162,7 +168,7 @@ English left is a handful of **authored free-text data** on the country-detail p
   gameplay chrome render in Dutch (prompt **and** explanation), and that the map + country
   detail (incl. translated continent/region and localized country/capital names) render in
   Dutch. `tests/unit/games/{promptText,explanationText}.test.ts` guard English byte-identity.
-- **Gate** — typecheck, lint, 237 unit tests, `validate:content`, 70 e2e (Chromium +
+- **Gate** — typecheck, lint, 241 unit tests, `validate:content`, 70 e2e (Chromium +
   mobile-safari), and the production PWA build all green. (The pre-existing country-quiz
   e2e flake — the detail route races the profile gate after onboarding — is masked by CI's
   `retries: 2`.)
