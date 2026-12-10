@@ -208,7 +208,8 @@ test('Map and country detail chrome are translated to Dutch', async ({ page }) =
   await page.goto('/country/fr');
   await expect(page.getByRole('heading', { name: 'Frankrijk' })).toBeVisible();
   await expect(page.getByText('Europa • West-Europa')).toBeVisible();
-  await expect(page.getByText('Parijs')).toBeVisible();
+  // The capital is localized (scope to the capital row — "Parijs" now also appears in a fact).
+  await expect(page.locator('.detail-list__value-with-audio')).toContainText('Parijs');
   await expect(page.getByRole('heading', { name: 'Goed om te weten' })).toBeVisible();
   await expect(page.getByRole('link', { name: /speel dit land/i })).toBeVisible();
 });

@@ -7,6 +7,7 @@ import { getCountryById } from '@/data';
 import { assetUrl } from '@/lib/assets';
 import { useGeoNames } from '@/i18n/useGeoNames';
 import { localizedCurrency, localizedLanguage } from '@/i18n/vocab';
+import { localizedDemonym, localizedFact, localizedRiver } from '@/i18n/countryExtras';
 import { LazyWorldMap } from '@/features/map/LazyWorldMap';
 import { formatLatLng } from './format';
 
@@ -61,7 +62,10 @@ export function CountryDetailScreen() {
     value: country.landlocked ? t('country.facts.landlocked') : t('country.facts.hasCoast'),
   });
   if (country.notableRiver) {
-    goodToKnow.push({ label: t('country.facts.majorRiver'), value: country.notableRiver });
+    goodToKnow.push({
+      label: t('country.facts.majorRiver'),
+      value: localizedRiver(country.notableRiver, lang),
+    });
   }
   if (country.callingCode) {
     goodToKnow.push({ label: t('country.facts.phoneCode'), value: country.callingCode });
@@ -70,7 +74,10 @@ export function CountryDetailScreen() {
     goodToKnow.push({ label: t('country.facts.internetEnding'), value: country.tld });
   }
   if (country.demonym) {
-    goodToKnow.push({ label: t('country.facts.peopleCalled'), value: country.demonym });
+    goodToKnow.push({
+      label: t('country.facts.peopleCalled'),
+      value: localizedDemonym(country.id, country.demonym, lang),
+    });
   }
   if (country.latlng) {
     goodToKnow.push({ label: t('country.facts.latLng'), value: formatLatLng(country.latlng) });
@@ -136,7 +143,7 @@ export function CountryDetailScreen() {
           <h2 className="section-heading">{t('country.didYouKnow')}</h2>
           <ul className="fact-list">
             {country.facts.map((fact) => (
-              <li key={fact.text}>{fact.text}</li>
+              <li key={fact.text}>{localizedFact(fact.text, lang)}</li>
             ))}
           </ul>
         </>
