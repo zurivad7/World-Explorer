@@ -52,7 +52,9 @@ the **in-game and gameplay screens**, the **country detail and map screens**, th
 **In Common** (their statement options included), **Geography Detective** clues, and the
 **flag colours**, the **language and currency vocabulary** (all 141 + 142 names), and the
 last authored country-detail data — **demonyms** (192), **notable-river names** (45) and the
-**"Did you know?" facts** (100). **No user-facing English remains** when Dutch is selected.
+**"Did you know?" facts** (100), and the **Passport / Badges / Progress** screens (incl. the
+5 badge names + descriptions and the topic labels). **No user-facing English remains** when
+Dutch is selected.
 
 - **Stack.** `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
   Initialised in [`src/i18n/index.ts`](src/i18n/index.ts) and imported once from
@@ -168,7 +170,7 @@ last authored country-detail data — **demonyms** (192), **notable-river names*
   gameplay chrome render in Dutch (prompt **and** explanation), and that the map + country
   detail (incl. translated continent/region and localized country/capital names) render in
   Dutch. `tests/unit/games/{promptText,explanationText}.test.ts` guard English byte-identity.
-- **Gate** — typecheck, lint, 241 unit tests, `validate:content`, 70 e2e (Chromium +
+- **Gate** — typecheck, lint, 241 unit tests, `validate:content`, 72 e2e (Chromium +
   mobile-safari), and the production PWA build all green. (The pre-existing country-quiz
   e2e flake — the detail route races the profile gate after onboarding — is masked by CI's
   `retries: 2`.)
