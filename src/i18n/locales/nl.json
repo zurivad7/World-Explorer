@@ -7,7 +7,12 @@
     "settings": "Instellingen"
   },
   "app": {
-    "brandAria": "World Explorer — ga naar Home"
+    "brandAria": "World Explorer — ga naar Home",
+    "loading": "Laden…"
+  },
+  "speak": {
+    "ariaLabel": "Hoor hoe je {{name}} zegt",
+    "title": "Hoor “{{name}}”"
   },
   "footer": {
     "prompt": "Heb je feedback, een idee, of een fout gevonden?",
@@ -178,6 +183,7 @@
       "questionOf": "Vraag {{number}} van {{total}}",
       "points": "{{points}} punten",
       "flagToIdentify": "Vlag om te raden",
+      "shapeAria": "Landomtrek om te raden",
       "countriesInQuestion": "Landen in deze vraag",
       "flagOf": "Vlag van {{name}}",
       "mapHint": "Tik het land op de kaart aan, of gebruik de knoppen hieronder.",

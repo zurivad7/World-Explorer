@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { speak, speechSupported } from '@/lib/speech';
 
 interface SpeakButtonProps {
@@ -14,14 +15,15 @@ interface SpeakButtonProps {
  * browser has no speech support, so callers can place it unconditionally.
  */
 export function SpeakButton({ text, label, lang }: SpeakButtonProps) {
+  const { t } = useTranslation();
   if (!speechSupported()) return null;
   const name = label ?? text;
   return (
     <button
       type="button"
       className="speak-button"
-      aria-label={`Hear how to say ${name}`}
-      title={`Hear “${name}”`}
+      aria-label={t('speak.ariaLabel', { name })}
+      title={t('speak.title', { name })}
       onClick={() => speak(text, lang)}
     >
       <span aria-hidden="true">🔊</span>

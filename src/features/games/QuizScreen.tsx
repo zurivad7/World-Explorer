@@ -345,7 +345,11 @@ export function QuizScreen() {
       ) : null}
 
       {promptShowsShape(question) && question.countryId ? (
-        <CountrySilhouette id={question.countryId} className="quiz-prompt-shape" />
+        <CountrySilhouette
+          id={question.countryId}
+          className="quiz-prompt-shape"
+          ariaLabel={t('games.quiz.shapeAria')}
+        />
       ) : null}
 
       {question.subjectIds && question.subjectIds.length > 0 ? (

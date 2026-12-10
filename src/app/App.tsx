@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProfileProvider, useProfile } from '@/app/providers/ProfileProvider';
 import { ProgressProvider } from '@/app/providers/ProgressProvider';
 import { AppLayout } from '@/app/layout/AppLayout';
+import { Loading } from '@/components/Loading';
 import { paths } from '@/app/routes';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
@@ -43,7 +44,7 @@ const CapitalLettersScreen = lazy(() =>
 /** Send first-time users through onboarding before the main app (PRD core experience §6). */
 function RequireProfile({ children }: { children: ReactNode }) {
   const { profile, loading } = useProfile();
-  if (loading) return <div className="loading">Loading…</div>;
+  if (loading) return <Loading />;
   if (!profile) return <Navigate to={paths.onboarding} replace />;
   return <>{children}</>;
 }
@@ -68,7 +69,7 @@ function AppRoutes() {
         <Route
           path={paths.speedRun}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <SpeedRunHubScreen />
             </Suspense>
           }
@@ -76,7 +77,7 @@ function AppRoutes() {
         <Route
           path={paths.speedRunLetters}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <CountryLettersScreen />
             </Suspense>
           }
@@ -84,7 +85,7 @@ function AppRoutes() {
         <Route
           path={paths.speedRunLengths}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <LetterCountScreen />
             </Suspense>
           }
@@ -92,7 +93,7 @@ function AppRoutes() {
         <Route
           path={paths.speedRunCapitals}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <CapitalLettersScreen />
             </Suspense>
           }
@@ -100,7 +101,7 @@ function AppRoutes() {
         <Route
           path={paths.speedRunPattern}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <SpeedRunScreen />
             </Suspense>
           }
@@ -108,7 +109,7 @@ function AppRoutes() {
         <Route
           path={paths.playCountryPattern}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <QuizScreen />
             </Suspense>
           }
@@ -116,7 +117,7 @@ function AppRoutes() {
         <Route
           path={paths.gamePattern}
           element={
-            <Suspense fallback={<div className="loading">Loading…</div>}>
+            <Suspense fallback={<Loading />}>
               <QuizScreen />
             </Suspense>
           }
