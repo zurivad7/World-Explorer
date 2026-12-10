@@ -440,12 +440,18 @@ function makeOddOneOut(c: Country, countries: Country[], index: number): Questio
 }
 
 type FactCategory = 'capital' | 'continent' | 'coast' | 'border' | 'currency';
+type StmtVars = Record<string, string>;
 interface Fact {
   text: string;
   cat: FactCategory;
+  /** i18n template key + vars so the statement can be shown in the active language. */
+  id: string;
+  vars: StmtVars;
 }
 interface FalseFact extends Fact {
   why: string;
+  whyId: string;
+  whyVars: StmtVars;
 }
 
 /**
@@ -461,27 +467,54 @@ function makeFindTheLie(
   index: number
 ): Question | null {
   const trueFacts: Fact[] = [
-    { text: `${c.name}'s capital city is ${c.capital}.`, cat: 'capital' },
-    { text: `${c.name} is in ${c.continent}.`, cat: 'continent' },
+    {
+      text: `${c.name}'s capital city is ${c.capital}.`,
+      cat: 'capital',
+      id: 'factCapital',
+      vars: { c_country: c.id, p_capital: c.id },
+    },
+    {
+      text: `${c.name} is in ${c.continent}.`,
+      cat: 'continent',
+      id: 'factContinent',
+      vars: { c_country: c.id, k_continent: c.continent },
+    },
     {
       text: c.landlocked ? `${c.name} is landlocked, with no sea coast.` : `${c.name} has a sea coast.`,
       cat: 'coast',
+      id: c.landlocked ? 'factLandlocked' : 'factCoast',
+      vars: { c_country: c.id },
     },
   ];
-  const neighbourName = c.neighbours.map((n) => byId.get(n)?.name).find(Boolean);
-  if (neighbourName) {
-    trueFacts.push({ text: `${c.name} shares a land border with ${neighbourName}.`, cat: 'border' });
+  const borderNeighbourId = c.neighbours.find((n) => byId.has(n));
+  if (borderNeighbourId) {
+    trueFacts.push({
+      text: `${c.name} shares a land border with ${byId.get(borderNeighbourId)!.name}.`,
+      cat: 'border',
+      id: 'factBorder',
+      vars: { c_country: c.id, c_neighbour: borderNeighbourId },
+    });
   }
-  if (c.currency) trueFacts.push({ text: `${c.name} uses the ${c.currency.name}.`, cat: 'currency' });
+  if (c.currency)
+    trueFacts.push({
+      text: `${c.name} uses the ${c.currency.name}.`,
+      cat: 'currency',
+      id: 'factCurrency',
+      vars: { c_country: c.id, trait: c.currency.name },
+    });
 
   const others = pickDistractors(c, countries, 5, index);
   const falseFacts: FalseFact[] = [];
-  const wrongCapital = others.find((o) => o.capital !== c.capital)?.capital;
-  if (wrongCapital) {
+  const wrongCapitalOther = others.find((o) => o.capital !== c.capital);
+  if (wrongCapitalOther) {
     falseFacts.push({
-      text: `${c.name}'s capital city is ${wrongCapital}.`,
+      text: `${c.name}'s capital city is ${wrongCapitalOther.capital}.`,
       why: `${c.name}'s capital is actually ${c.capital}.`,
       cat: 'capital',
+      id: 'factCapital',
+      vars: { c_country: c.id, p_capital: wrongCapitalOther.id },
+      whyId: 'whyCapital',
+      whyVars: { c_country: c.id, p_capital: c.id },
     });
   }
   const wrongContinent = seededShuffle(
@@ -493,6 +526,10 @@ function makeFindTheLie(
       text: `${c.name} is in ${wrongContinent}.`,
       why: `${c.name} is actually in ${c.continent}.`,
       cat: 'continent',
+      id: 'factContinent',
+      vars: { c_country: c.id, k_continent: wrongContinent },
+      whyId: 'whyContinent',
+      whyVars: { c_country: c.id, k_continent: c.continent },
     });
   }
   const nonNeighbour = others.find((o) => o.id !== c.id && !c.neighbours.includes(o.id));
@@ -501,15 +538,31 @@ function makeFindTheLie(
       text: `${c.name} shares a land border with ${nonNeighbour.name}.`,
       why: `${c.name} does not share a land border with ${nonNeighbour.name}.`,
       cat: 'border',
+      id: 'factBorder',
+      vars: { c_country: c.id, c_neighbour: nonNeighbour.id },
+      whyId: 'whyBorder',
+      whyVars: { c_country: c.id, c_neighbour: nonNeighbour.id },
     });
   }
   falseFacts.push(
     c.landlocked
-      ? { text: `${c.name} has a long sea coast.`, why: `${c.name} is actually landlocked.`, cat: 'coast' }
+      ? {
+          text: `${c.name} has a long sea coast.`,
+          why: `${c.name} is actually landlocked.`,
+          cat: 'coast',
+          id: 'factLongCoast',
+          vars: { c_country: c.id },
+          whyId: 'whyLandlocked',
+          whyVars: { c_country: c.id },
+        }
       : {
           text: `${c.name} is landlocked, with no sea coast.`,
           why: `${c.name} actually has a sea coast.`,
           cat: 'coast',
+          id: 'factLandlocked',
+          vars: { c_country: c.id },
+          whyId: 'whyCoast',
+          whyVars: { c_country: c.id },
         }
   );
 
@@ -522,6 +575,9 @@ function makeFindTheLie(
   const optionSet = [...trues.map((t) => t.text), lie.text];
   if (new Set(optionSet).size !== optionSet.length) return null; // guard against a coincidental clash
   const options = seededShuffle(optionSet, `lie-opt-${c.id}`);
+  const optionTexts = Object.fromEntries(
+    [...trues, lie].map((f) => [f.text, { id: f.id, vars: f.vars }])
+  );
   return {
     id: `find-the-lie-${c.id}`,
     type: 'find-the-lie',
@@ -531,17 +587,94 @@ function makeFindTheLie(
     prompt: `Two of these facts about ${c.name} are true and one is false. Which one is the lie?`,
     promptId: 'findLie',
     options,
+    optionTexts,
     correctAnswer: lie.text,
     explanation: lie.why,
+    explanationId: lie.whyId,
+    explanationVars: lie.whyVars,
     countryId: c.id,
     active: true,
     source: SOURCE,
   };
 }
 
+/** A categorized "They all …" statement, with i18n keys for its option + explanation forms. */
+interface Statement {
+  text: string;
+  /** `quizgen.statement.*` key for the option form ("They are all in X."). */
+  id: string;
+  /** `quizgen.explanation.*` key for the explanation form ("<names> are all in X."). */
+  explId: string;
+  vars: StmtVars;
+}
+
+/** Statement factories per category, so option text + i18n keys stay in lock-step. */
+const STMT = {
+  continent: (k: string): Statement => ({
+    text: `They are all in ${k}.`,
+    id: 'stmtContinent',
+    explId: 'inCommonContinent',
+    vars: { k_trait: k },
+  }),
+  currency: (n: string): Statement => ({
+    text: `They all use the ${n}.`,
+    id: 'stmtCurrency',
+    explId: 'inCommonCurrency',
+    vars: { trait: n },
+  }),
+  language: (l: string): Statement => ({
+    text: `They all speak ${l}.`,
+    id: 'stmtLanguage',
+    explId: 'inCommonLanguage',
+    vars: { trait: l },
+  }),
+  north: (): Statement => ({
+    text: 'They are all north of the equator.',
+    id: 'stmtNorth',
+    explId: 'inCommonNorth',
+    vars: {},
+  }),
+  south: (): Statement => ({
+    text: 'They are all south of the equator.',
+    id: 'stmtSouth',
+    explId: 'inCommonSouth',
+    vars: {},
+  }),
+  east: (): Statement => ({
+    text: 'They are all east of the Prime Meridian (Eastern Hemisphere).',
+    id: 'stmtEast',
+    explId: 'inCommonEast',
+    vars: {},
+  }),
+  west: (): Statement => ({
+    text: 'They are all west of the Prime Meridian (Western Hemisphere).',
+    id: 'stmtWest',
+    explId: 'inCommonWest',
+    vars: {},
+  }),
+  tropics: (): Statement => ({
+    text: 'They all lie in the tropics, close to the equator.',
+    id: 'stmtTropics',
+    explId: 'inCommonTropics',
+    vars: {},
+  }),
+  landlocked: (): Statement => ({
+    text: 'They are all landlocked, with no sea coast.',
+    id: 'stmtLandlocked',
+    explId: 'inCommonLandlocked',
+    vars: {},
+  }),
+  coast: (): Statement => ({
+    text: 'They all have a sea coast.',
+    id: 'stmtCoast',
+    explId: 'inCommonCoast',
+    vars: {},
+  }),
+};
+
 interface CommonGroup {
   group: Country[]; // the three subject countries (includes c)
-  truth: string; // statement true of all three
+  truth: Statement; // statement true of all three
 }
 
 /** Latitude of the tropics (±23.5°); within this band a country is "in the tropics". */
@@ -557,46 +690,47 @@ const TROPIC_LAT = 23.5;
  */
 function commonFalseStatements(
   group: Country[],
-  truth: string,
+  truth: Statement,
   allContinents: string[],
   allCurrencies: string[],
   allLanguages: string[],
   seed: string
-): string[] {
-  const out: string[] = [];
-  const push = (s: string): void => {
-    if (s !== truth && !out.includes(s)) out.push(s);
+): Statement[] {
+  const out: Statement[] = [];
+  const seen = new Set<string>();
+  const push = (s: Statement): void => {
+    if (s.text !== truth.text && !seen.has(s.text)) {
+      seen.add(s.text);
+      out.push(s);
+    }
   };
 
   // Continents / currencies / languages that NO member has, so "they all …" is false.
   const groupContinents = new Set<string>(group.map((g) => g.continent));
-  for (const k of allContinents.filter((k) => !groupContinents.has(k))) push(`They are all in ${k}.`);
+  for (const k of allContinents.filter((k) => !groupContinents.has(k))) push(STMT.continent(k));
 
   const groupCurrencies = new Set(
     group.map((g) => g.currency?.name).filter((n): n is string => Boolean(n))
   );
-  for (const n of allCurrencies.filter((n) => !groupCurrencies.has(n))) push(`They all use the ${n}.`);
+  for (const n of allCurrencies.filter((n) => !groupCurrencies.has(n))) push(STMT.currency(n));
 
   const groupLangs = new Set(group.flatMap((g) => g.languages));
-  for (const l of allLanguages.filter((l) => !groupLangs.has(l))) push(`They all speak ${l}.`);
+  for (const l of allLanguages.filter((l) => !groupLangs.has(l))) push(STMT.language(l));
 
   // Position statements — added only when actually false for the whole group.
   if (group.every((g) => g.latlng)) {
     const lat = (g: Country): number => g.latlng![0];
     const lng = (g: Country): number => g.latlng![1];
-    if (!group.every((g) => lat(g) >= 0)) push('They are all north of the equator.');
-    if (!group.every((g) => lat(g) < 0)) push('They are all south of the equator.');
-    if (!group.every((g) => lng(g) >= 0))
-      push('They are all east of the Prime Meridian (Eastern Hemisphere).');
-    if (!group.every((g) => lng(g) < 0))
-      push('They are all west of the Prime Meridian (Western Hemisphere).');
-    if (!group.every((g) => Math.abs(lat(g)) <= TROPIC_LAT))
-      push('They all lie in the tropics, close to the equator.');
+    if (!group.every((g) => lat(g) >= 0)) push(STMT.north());
+    if (!group.every((g) => lat(g) < 0)) push(STMT.south());
+    if (!group.every((g) => lng(g) >= 0)) push(STMT.east());
+    if (!group.every((g) => lng(g) < 0)) push(STMT.west());
+    if (!group.every((g) => Math.abs(lat(g)) <= TROPIC_LAT)) push(STMT.tropics());
   }
 
   // Landlocked / coast.
-  if (!group.every((g) => g.landlocked)) push('They are all landlocked, with no sea coast.');
-  if (!group.every((g) => !g.landlocked)) push('They all have a sea coast.');
+  if (!group.every((g) => g.landlocked)) push(STMT.landlocked());
+  if (!group.every((g) => !g.landlocked)) push(STMT.coast());
 
   return seededShuffle(out, seed);
 }
@@ -626,7 +760,7 @@ function makeInCommon(
   const byContinent = (): CommonGroup | null => {
     const m = mates((x) => x.continent === c.continent, `common-cont-${c.id}`);
     if (m.length < 2) return null;
-    return { group: [c, ...m], truth: `They are all in ${c.continent}.` };
+    return { group: [c, ...m], truth: STMT.continent(c.continent) };
   };
 
   const byCurrency = (): CommonGroup | null => {
@@ -634,7 +768,7 @@ function makeInCommon(
     const { code, name } = c.currency;
     const m = mates((x) => x.currency?.code === code, `common-cur-${c.id}`);
     if (m.length < 2) return null;
-    return { group: [c, ...m], truth: `They all use the ${name}.` };
+    return { group: [c, ...m], truth: STMT.currency(name) };
   };
 
   const byLanguage = (): CommonGroup | null => {
@@ -647,7 +781,7 @@ function makeInCommon(
     for (const lang of langs) {
       const m = mates((x) => x.languages.includes(lang), `common-lang-${lang}-${c.id}`);
       if (m.length < 2) continue;
-      return { group: [c, ...m], truth: `They all speak ${lang}.` };
+      return { group: [c, ...m], truth: STMT.language(lang) };
     }
     return null;
   };
@@ -659,7 +793,7 @@ function makeInCommon(
     if (m.length < 2) return null;
     return {
       group: [c, ...m],
-      truth: north ? 'They are all north of the equator.' : 'They are all south of the equator.',
+      truth: north ? STMT.north() : STMT.south(),
     };
   };
 
@@ -670,9 +804,7 @@ function makeInCommon(
     if (m.length < 2) return null;
     return {
       group: [c, ...m],
-      truth: east
-        ? 'They are all east of the Prime Meridian (Eastern Hemisphere).'
-        : 'They are all west of the Prime Meridian (Western Hemisphere).',
+      truth: east ? STMT.east() : STMT.west(),
     };
   };
 
@@ -683,7 +815,7 @@ function makeInCommon(
       `common-trop-${c.id}`
     );
     if (m.length < 2) return null;
-    return { group: [c, ...m], truth: 'They all lie in the tropics, close to the equator.' };
+    return { group: [c, ...m], truth: STMT.tropics() };
   };
 
   const byLandlocked = (): CommonGroup | null => {
@@ -691,9 +823,7 @@ function makeInCommon(
     if (m.length < 2) return null;
     return {
       group: [c, ...m],
-      truth: c.landlocked
-        ? 'They are all landlocked, with no sea coast.'
-        : 'They all have a sea coast.',
+      truth: c.landlocked ? STMT.landlocked() : STMT.coast(),
     };
   };
 
@@ -726,9 +856,14 @@ function makeInCommon(
     `common-f-${c.id}`
   );
   if (distractors.length < 3) return null;
-  const options = seededShuffle([built.truth, ...distractors.slice(0, 3)], `common-opt-${c.id}`);
+  const chosen = [built.truth, ...distractors.slice(0, 3)];
+  const options = seededShuffle(
+    chosen.map((s) => s.text),
+    `common-opt-${c.id}`
+  );
   if (new Set(options).size !== 4) return null; // a distractor coincided; skip
   const names = built.group.map((g) => g.name).join(', ');
+  const optionTexts = Object.fromEntries(chosen.map((s) => [s.text, { id: s.id, vars: s.vars }]));
   return {
     id: `in-common-${c.id}`,
     type: 'in-common',
@@ -738,8 +873,11 @@ function makeInCommon(
     prompt: 'What do these three countries have in common?',
     promptId: 'inCommon',
     options,
-    correctAnswer: built.truth,
-    explanation: `${names} ${built.truth.replace(/^They /, '')}`,
+    optionTexts,
+    correctAnswer: built.truth.text,
+    explanation: `${names} ${built.truth.text.replace(/^They /, '')}`,
+    explanationId: built.truth.explId,
+    explanationVars: { l_names: built.group.map((g) => g.id).join(','), ...built.truth.vars },
     countryId: c.id,
     subjectIds: built.group.map((g) => g.id),
     active: true,
@@ -945,16 +1083,18 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
     // --- Geography Detective: clue-based ---
     {
       const clues: string[] = [`It is in ${c.continent}.`, `Its capital city is ${c.capital}.`];
-      const namedNeighbours = c.neighbours
-        .map((n) => byId.get(n)?.name)
-        .filter((n): n is string => Boolean(n));
-      if (namedNeighbours.length > 0) {
-        clues.push(`It shares a border with ${namedNeighbours[0]}.`);
+      const borderNeighbourId = c.neighbours.find((n) => byId.has(n));
+      // The third clue is a border (when a neighbour is known) or the region.
+      const clue3Vars = borderNeighbourId
+        ? { clue3kind: 'border', c_clue3: borderNeighbourId }
+        : { clue3kind: 'region', r_clue3: c.region };
+      if (borderNeighbourId) {
+        clues.push(`It shares a border with ${byId.get(borderNeighbourId)!.name}.`);
       } else {
         clues.push(`Its region is ${c.region}.`);
       }
       // Easier when more clues are given.
-      const difficulty: Difficulty = namedNeighbours.length > 0 ? 'medium' : 'hard';
+      const difficulty: Difficulty = borderNeighbourId ? 'medium' : 'hard';
       const distractors = pickDistractors(c, countries, 3, index + 5);
       const options = seededShuffle([c.id, ...distractors.map((d) => d.id)], `det-${c.id}`);
       questions.push({
@@ -964,6 +1104,8 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
         ageBands: ageBands(difficulty),
         topic: 'clues',
         prompt: `Which country am I? ${clues.join(' ')}`,
+        promptId: 'geoDetective',
+        promptVars: { k_continent: c.continent, p_capital: c.id, ...clue3Vars },
         options,
         correctAnswer: c.id,
         explanation: `The answer is ${c.name}, in ${c.continent}, capital ${c.capital}.`,
@@ -1196,7 +1338,7 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
       explanationVars: {
         c_country: c.id,
         o_orientation: template.orientation,
-        trait: template.stripes.join(', '),
+        cl_colours: template.stripes.join(','),
       },
       countryId: c.id,
       active: true,
