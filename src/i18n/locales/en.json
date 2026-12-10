@@ -347,6 +347,31 @@
     "orientation": {
       "horizontal": "horizontal",
       "vertical": "vertical"
+    },
+    "explanation": {
+      "closest": "{{nearest}} is the closest to {{country}} of these four.",
+      "borderBattle": "{{country}} shares a land border with {{list}}.",
+      "meetNeighbours": "{{country}} borders both {{n1}} and {{n2}}.",
+      "oddContinent": "{{group}} are all in {{trait}}, but {{country}} is in {{countryTrait}}.",
+      "oddCurrency": "{{group}} all use the {{trait}}, but {{country}} uses the {{countryTrait}}.",
+      "oddLanguage": "{{group}} all speak {{trait}}, but {{country}} does not.",
+      "oddHemisphereSouth": "{{group}} are all south of the equator, but {{country}} is north of it.",
+      "oddHemisphereNorth": "{{group}} are all north of the equator, but {{country}} is south of it.",
+      "oddLandlocked": "{{group}} are all landlocked, but {{country}} has a sea coast.",
+      "oddCoast": "{{group}} all have a sea coast, but {{country}} is landlocked.",
+      "flagToCountryExp": "This is the flag of {{country}}. Its capital is {{capital}} and it is in {{continent}}.",
+      "countryToFlagExp": "{{country}}'s flag is shown. Its capital is {{capital}}.",
+      "capitalExp": "{{capital}} is the capital of {{country}}.",
+      "countryToCapitalExp": "The capital of {{country}} is {{capital}}.",
+      "continentExp": "{{country}} is in {{continent}}.",
+      "findItExp": "{{country}} is in {{continent}}. Its capital is {{capital}}.",
+      "geoDetectiveExp": "The answer is {{country}}, in {{continent}}, capital {{capital}}.",
+      "shapeExp": "This is the outline of {{country}}, in {{continent}}. Its capital is {{capital}}.",
+      "gtkLanguageExp": "In {{country}}, people speak {{trait}}.",
+      "gtkCurrencyExp": "{{country}} uses the {{trait}}.",
+      "gtkPhoneExp": "To phone {{country}}, you dial {{trait}}.",
+      "gtkInternetExp": "Websites from {{country}} can end in {{trait}}.",
+      "flagBuilderExp": "{{country}}'s flag has {{orientation}} bands: {{trait}}."
     }
   }
 }

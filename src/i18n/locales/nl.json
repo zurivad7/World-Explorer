@@ -347,6 +347,31 @@
     "orientation": {
       "horizontal": "horizontaal",
       "vertical": "verticaal"
+    },
+    "explanation": {
+      "closest": "{{nearest}} ligt van deze vier het dichtst bij {{country}}.",
+      "borderBattle": "{{country}} deelt een landgrens met {{list}}.",
+      "meetNeighbours": "{{country}} grenst aan zowel {{n1}} als {{n2}}.",
+      "oddContinent": "{{group}} liggen allemaal in {{trait}}, maar {{country}} ligt in {{countryTrait}}.",
+      "oddCurrency": "{{group}} gebruiken allemaal de {{trait}}, maar {{country}} gebruikt de {{countryTrait}}.",
+      "oddLanguage": "{{group}} spreken allemaal {{trait}}, maar {{country}} niet.",
+      "oddHemisphereSouth": "{{group}} liggen allemaal ten zuiden van de evenaar, maar {{country}} ligt er ten noorden van.",
+      "oddHemisphereNorth": "{{group}} liggen allemaal ten noorden van de evenaar, maar {{country}} ligt er ten zuiden van.",
+      "oddLandlocked": "{{group}} zijn allemaal door land ingesloten, maar {{country}} heeft een zeekust.",
+      "oddCoast": "{{group}} hebben allemaal een zeekust, maar {{country}} is door land ingesloten.",
+      "flagToCountryExp": "Dit is de vlag van {{country}}. De hoofdstad is {{capital}} en het ligt in {{continent}}.",
+      "countryToFlagExp": "De vlag van {{country}} wordt getoond. De hoofdstad is {{capital}}.",
+      "capitalExp": "{{capital}} is de hoofdstad van {{country}}.",
+      "countryToCapitalExp": "De hoofdstad van {{country}} is {{capital}}.",
+      "continentExp": "{{country}} ligt in {{continent}}.",
+      "findItExp": "{{country}} ligt in {{continent}}. De hoofdstad is {{capital}}.",
+      "geoDetectiveExp": "Het antwoord is {{country}}, in {{continent}}, hoofdstad {{capital}}.",
+      "shapeExp": "Dit is de omtrek van {{country}}, in {{continent}}. De hoofdstad is {{capital}}.",
+      "gtkLanguageExp": "In {{country}} spreekt men {{trait}}.",
+      "gtkCurrencyExp": "{{country}} gebruikt de {{trait}}.",
+      "gtkPhoneExp": "Om {{country}} te bellen, draai je {{trait}}.",
+      "gtkInternetExp": "Websites uit {{country}} kunnen eindigen op {{trait}}.",
+      "flagBuilderExp": "De vlag van {{country}} heeft {{orientation}} banen: {{trait}}."
     }
   }
 }

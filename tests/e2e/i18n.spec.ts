@@ -108,6 +108,9 @@ test('Quiz gameplay chrome is translated to Dutch', async ({ page }) => {
   // Answering shows translated feedback and a translated advance button.
   await page.locator('.quiz-options .quiz-option').first().click();
   await expect(page.getByRole('status')).toBeVisible();
+  // The generated explanation is rendered in Dutch too (both capital directions say
+  // "hoofdstad"; the English explanations say "capital").
+  await expect(page.locator('.quiz-feedback__explanation')).toContainText(/hoofdstad/i);
   await expect(page.getByRole('button', { name: /volgende|bekijk resultaten/i })).toBeVisible();
 });
 

@@ -180,6 +180,20 @@ export interface Question {
   options: string[];
   correctAnswer: string;
   explanation: string;
+  /**
+   * Stable template key for the explanation (i18n), mirroring `promptId`. Absent ⇒ render
+   * the baked English `explanation` as-is (e.g. Find the Lie / In Common, whose statements
+   * are free text).
+   */
+  explanationId?: string;
+  /**
+   * Interpolation values for the explanation template. Keys are prefixed by how the
+   * renderer resolves the value: `c_` a country id → localized name, `p_` a country id →
+   * localized capital, `k_` a continent → localized continent, `l_` a comma-separated list
+   * of country ids → localized names joined, `o_` a flag orientation → localized word, and
+   * an unprefixed key → a literal string (e.g. a dialing code or currency name).
+   */
+  explanationVars?: Record<string, string>;
   countryId?: string;
   /** Multiple subject countries to display (e.g. the flags in a "what's in common" question). */
   subjectIds?: string[];
