@@ -23,6 +23,12 @@ export interface GeneratorInputs {
   trickyCapitals?: Map<string, string[]>;
   /** Country ids that have a silhouette, so a Shape Detective question can be made. */
   shapeCountryIds?: ReadonlySet<string>;
+  /**
+   * Country ids that have map geometry (a drawn polygon). A "map find it" question
+   * is only made for these — otherwise the target can't be tapped on the map (e.g.
+   * Tuvalu has no polygon). When omitted, a question is made for every country.
+   */
+  mapCountryIds?: ReadonlySet<string>;
 }
 
 // The `expert` (grown-up) tier is eligible for every difficulty so all game modes
@@ -886,7 +892,7 @@ function makeInCommon(
 }
 
 export function generateQuestions(inputs: GeneratorInputs): Question[] {
-  const { countries, hints, templates, trickyCapitals, shapeCountryIds } = inputs;
+  const { countries, hints, templates, trickyCapitals, shapeCountryIds, mapCountryIds } = inputs;
   const questions: Question[] = [];
   const byId = new Map(countries.map((c) => [c.id, c]));
 
@@ -1057,7 +1063,9 @@ export function generateQuestions(inputs: GeneratorInputs): Question[] {
     }
 
     // --- Map Find It: find the country ---
-    {
+    // Only when the country has a drawn polygon — otherwise it can't be tapped on
+    // the map (e.g. Tuvalu has no 110m/50m geometry).
+    if (!mapCountryIds || mapCountryIds.has(c.id)) {
       const difficulty = mapDifficulty(hint);
       const distractors = pickDistractors(c, countries, 3, index + 4);
       const options = seededShuffle([c.id, ...distractors.map((d) => d.id)], `map-${c.id}`);

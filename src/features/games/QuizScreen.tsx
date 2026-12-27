@@ -212,6 +212,10 @@ export function QuizScreen() {
     [feedback]
   );
 
+  // Country id → continent, for tinting the map by region and zooming "find it"
+  // questions to the target's continent. Stable so it never churns the map.
+  const continentForCountry = useCallback((id: string) => getCountryById(id)?.continent, []);
+
   if (!valid) {
     return (
       <Screen title={t('games.quiz.notFound')}>
@@ -379,6 +383,8 @@ export function QuizScreen() {
             ariaLabel={promptText}
             onSelectCountry={(id) => choose(id)}
             className="world-map--explore"
+            continentOf={continentForCountry}
+            fitContinent={getCountryById(correct)?.continent}
             {...(feedback
               ? { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
               : {})}

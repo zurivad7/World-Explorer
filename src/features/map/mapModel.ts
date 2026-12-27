@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import type { Continent } from '@/types';
 
 /**
  * Map provider abstraction (PRD §16).
@@ -44,8 +45,31 @@ export interface PolygonStyle {
   fillOpacity: number;
 }
 
-/** Map a visual state to concrete polygon styling. Kept data-only so it is testable. */
-export function styleForState(state: CountryVisualState): PolygonStyle {
+/**
+ * Soft per-continent tints for *undiscovered* countries, so the map reads as
+ * regions a child can orient by ("it's in Africa, look there") instead of one
+ * uniform colour. Decorative only — discovered / mastered / selected /
+ * highlighted keep their meaningful colours and always win over the tint.
+ */
+export const CONTINENT_TINT: Record<Continent, { fill: string; stroke: string }> = {
+  Africa: { fill: '#f4dcae', stroke: '#c9a86f' },
+  Asia: { fill: '#f6cabc', stroke: '#d59a88' },
+  Europe: { fill: '#d9cef0', stroke: '#a99acd' },
+  'North America': { fill: '#cfe6e0', stroke: '#97c0b7' },
+  'South America': { fill: '#e7edbe', stroke: '#b9c17f' },
+  Oceania: { fill: '#f1d2e6', stroke: '#c598b6' },
+  Antarctica: { fill: '#e2e6ea', stroke: '#b1b9c1' },
+};
+
+const DEFAULT_FILL = '#cfe0ee';
+const DEFAULT_STROKE = '#9db6cc';
+
+/**
+ * Map a visual state to concrete polygon styling. Kept data-only so it is testable.
+ * For the `default` (undiscovered) state an optional `continent` applies the soft
+ * regional tint above; every other state ignores it.
+ */
+export function styleForState(state: CountryVisualState, continent?: Continent): PolygonStyle {
   switch (state) {
     case 'selected':
       return { fill: '#1d6fb8', stroke: '#0d3f6e', strokeWidth: 2, fillOpacity: 0.9 };
@@ -56,8 +80,15 @@ export function styleForState(state: CountryVisualState): PolygonStyle {
     case 'discovered':
       return { fill: '#8fc4ec', stroke: '#5b93bd', strokeWidth: 1, fillOpacity: 0.85 };
     case 'default':
-    default:
-      return { fill: '#cfe0ee', stroke: '#9db6cc', strokeWidth: 1, fillOpacity: 0.85 };
+    default: {
+      const tint = continent ? CONTINENT_TINT[continent] : undefined;
+      return {
+        fill: tint?.fill ?? DEFAULT_FILL,
+        stroke: tint?.stroke ?? DEFAULT_STROKE,
+        strokeWidth: 1,
+        fillOpacity: 0.85,
+      };
+    }
   }
 }
 

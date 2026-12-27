@@ -372,6 +372,10 @@ const silhouettes: Silhouette[] = [...silhouetteById.values()]
   .sort((a, b) => a.id.localeCompare(b.id));
 const shapeCountryIds = new Set(silhouettes.map((s) => s.id));
 
+// Countries that actually have a drawn polygon, so a "map find it" question is
+// only made for ones the player can tap on the map.
+const mapCountryIds = new Set(features.map((f) => f.id));
+
 // Generate the question bank now that shape-eligible countries are known.
 const trickyCapitals = new Map(Object.entries(CAPITAL_TRAP_CITIES));
 const questions: Question[] = generateQuestions({
@@ -380,6 +384,7 @@ const questions: Question[] = generateQuestions({
   templates: FLAG_TEMPLATES,
   trickyCapitals,
   shapeCountryIds,
+  mapCountryIds,
 });
 
 // Write generated data (stable, pretty-printed for review where practical).
