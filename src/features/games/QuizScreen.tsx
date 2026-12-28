@@ -150,6 +150,9 @@ export function QuizScreen() {
   const [mapPreview, setMapPreview] = useState<string | null>(null);
   const [hintActive, setHintActive] = useState(false);
   const hintTimer = useRef<number | undefined>(undefined);
+  // Whether the current find-it answer came from tapping the map (vs a name button).
+  // The map only reflects map interactions, so a button answer leaves it untouched.
+  const answerViaMapRef = useRef(false);
 
   // Build the session once the player's progress has loaded (so selection is adaptive).
   useEffect(() => {
@@ -194,6 +197,7 @@ export function QuizScreen() {
     setBetDelta(null);
     setMapPreview(null);
     setHintActive(false);
+    answerViaMapRef.current = false;
   }, []);
 
   const playAgain = useCallback(() => {
@@ -206,6 +210,7 @@ export function QuizScreen() {
     setPoints(0);
     setMapPreview(null);
     setHintActive(false);
+    answerViaMapRef.current = false;
   }, [buildQuestions]);
 
   const toggleSelected = useCallback(
@@ -233,6 +238,7 @@ export function QuizScreen() {
       if (feedback) return;
       if (mapPreview === id) {
         setMapPreview(null);
+        answerViaMapRef.current = true;
         choose(id);
       } else {
         setMapPreview(id);
@@ -444,7 +450,11 @@ export function QuizScreen() {
             continentOf={continentForCountry}
             {...(regionPoints.length ? { fitPoints: regionPoints, fitKey: correct } : {})}
             {...(feedback
-              ? { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
+              ? // A button answer leaves the map untouched; only a map-tap answer
+                // shows the pick and reveals the target on the map.
+                answerViaMapRef.current
+                ? { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
+                : {}
               : {
                   ...(mapPreview ? { selectedId: mapPreview } : {}),
                   ...(hintActive ? { highlightedIds: new Set([correct]) } : {}),
@@ -463,6 +473,7 @@ export function QuizScreen() {
                   onClick={() => {
                     const pick = mapPreview;
                     setMapPreview(null);
+                    answerViaMapRef.current = true;
                     choose(pick);
                   }}
                 >
