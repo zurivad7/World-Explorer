@@ -798,18 +798,6 @@ body {
   margin: 0 0 var(--space);
 }
 
-.map-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 var(--space);
-}
-
-.map-actions__hint {
-  background: #eef3fb;
-  color: #1d6fb8;
-}
-
 /* ---- Quiz ---- */
 .quiz-progress {
   height: 12px;

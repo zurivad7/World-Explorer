@@ -145,14 +145,8 @@ export function QuizScreen() {
   const [points, setPoints] = useState(0);
   const [betDelta, setBetDelta] = useState<number | null>(null);
   const recordedRef = useRef(false);
-  // Find-it map: the country tapped once but not yet committed (tap-to-confirm),
-  // and whether the "show me" hint is currently flashing the target.
+  // Find-it map: the country tapped once but not yet committed (tap-to-confirm).
   const [mapPreview, setMapPreview] = useState<string | null>(null);
-  const [hintActive, setHintActive] = useState(false);
-  const hintTimer = useRef<number | undefined>(undefined);
-  // Whether the current find-it answer came from tapping the map (vs a name button).
-  // The map only reflects map interactions, so a button answer leaves it untouched.
-  const answerViaMapRef = useRef(false);
 
   // Build the session once the player's progress has loaded (so selection is adaptive).
   useEffect(() => {
@@ -196,8 +190,6 @@ export function QuizScreen() {
     setWager(null);
     setBetDelta(null);
     setMapPreview(null);
-    setHintActive(false);
-    answerViaMapRef.current = false;
   }, []);
 
   const playAgain = useCallback(() => {
@@ -209,8 +201,6 @@ export function QuizScreen() {
     setBetDelta(null);
     setPoints(0);
     setMapPreview(null);
-    setHintActive(false);
-    answerViaMapRef.current = false;
   }, [buildQuestions]);
 
   const toggleSelected = useCallback(
@@ -230,34 +220,21 @@ export function QuizScreen() {
   // questions to the target's continent. Stable so it never churns the map.
   const continentForCountry = useCallback((id: string) => getCountryById(id)?.continent, []);
 
-  // Find-it map: first tap previews a country, a second tap on the same one (or the
-  // Confirm button) commits it — a fat-fingered tap near the target no longer locks
-  // in a wrong answer the way an instant commit did.
+  // Find-it map: first tap previews a country, a second tap on the same one commits it
+  // — a fat-fingered tap near the target no longer locks in a wrong answer the way an
+  // instant commit did. The map is the only way to answer a find-it question, so the
+  // player has to actually locate the country rather than pick its name from a list.
   const onFindItTap = useCallback(
     (id: string) => {
       if (feedback) return;
       if (mapPreview === id) {
         setMapPreview(null);
-        answerViaMapRef.current = true;
         choose(id);
       } else {
         setMapPreview(id);
       }
     },
     [feedback, mapPreview, choose],
-  );
-
-  // Briefly flash the target country as a hint, then fade it (the child still taps it).
-  const showHint = useCallback(() => {
-    setHintActive(true);
-    if (hintTimer.current !== undefined) window.clearTimeout(hintTimer.current);
-    hintTimer.current = window.setTimeout(() => setHintActive(false), 1600);
-  }, []);
-  useEffect(
-    () => () => {
-      if (hintTimer.current !== undefined) window.clearTimeout(hintTimer.current);
-    },
-    [],
   );
 
   if (!valid) {
@@ -450,38 +427,14 @@ export function QuizScreen() {
             continentOf={continentForCountry}
             {...(regionPoints.length ? { fitPoints: regionPoints, fitKey: correct } : {})}
             {...(feedback
-              ? // A button answer leaves the map untouched; only a map-tap answer
-                // shows the pick and reveals the target on the map.
-                answerViaMapRef.current
-                ? { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
-                : {}
-              : {
-                  ...(mapPreview ? { selectedId: mapPreview } : {}),
-                  ...(hintActive ? { highlightedIds: new Set([correct]) } : {}),
-                })}
+              ? // After answering, reveal where the country was: the player's pick and
+                // the target, both marked on the map.
+                { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
+              : mapPreview
+                ? { selectedId: mapPreview }
+                : {})}
           />
           <p className="map-hint">{t('games.quiz.mapHint')}</p>
-          {!feedback ? (
-            <div className="map-actions">
-              <button type="button" className="button map-actions__hint" onClick={showHint}>
-                {t('games.quiz.hintButton')}
-              </button>
-              {mapPreview ? (
-                <button
-                  type="button"
-                  className="button button--primary"
-                  onClick={() => {
-                    const pick = mapPreview;
-                    setMapPreview(null);
-                    answerViaMapRef.current = true;
-                    choose(pick);
-                  }}
-                >
-                  {t('games.quiz.confirmPlace', { name: nameOf(mapPreview) })}
-                </button>
-              ) : null}
-            </div>
-          ) : null}
         </>
       ) : null}
 
@@ -536,6 +489,10 @@ export function QuizScreen() {
             </button>
           ) : null}
         </>
+      ) : isMapQuestion(question) ? (
+        // Find-it is answered on the map only — no name buttons to click, so the player
+        // has to know where the country is rather than recognize its name in a list.
+        null
       ) : (
         <div
           className={`${kind === 'country-flag' ? 'quiz-options quiz-options--flags' : 'quiz-options'}${betLocked ? ' quiz-options--locked' : ''}`}
