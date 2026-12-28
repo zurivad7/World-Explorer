@@ -28,6 +28,15 @@ export function MapScreen() {
   // Stable so typing in the search box doesn't restyle the whole map.
   const continentOf = useCallback((id: string) => getCountryById(id)?.continent, []);
 
+  // Country id → localized display name for map tooltips.
+  const nameOf = useCallback(
+    (id: string) => {
+      const c = getCountryById(id);
+      return c ? countryName(c) : id;
+    },
+    [countryName],
+  );
+
   const masteredIds = useMemo(() => {
     const ids = new Set<string>();
     for (const id of discoveredCountryIds) {
@@ -65,6 +74,7 @@ export function MapScreen() {
         discoveredIds={discoveredCountryIds}
         masteredIds={masteredIds}
         continentOf={continentOf}
+        nameOf={nameOf}
         className="world-map--explore"
       />
 

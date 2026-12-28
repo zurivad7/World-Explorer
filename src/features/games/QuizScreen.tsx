@@ -145,6 +145,11 @@ export function QuizScreen() {
   const [points, setPoints] = useState(0);
   const [betDelta, setBetDelta] = useState<number | null>(null);
   const recordedRef = useRef(false);
+  // Find-it map: the country tapped once but not yet committed (tap-to-confirm),
+  // and whether the "show me" hint is currently flashing the target.
+  const [mapPreview, setMapPreview] = useState<string | null>(null);
+  const [hintActive, setHintActive] = useState(false);
+  const hintTimer = useRef<number | undefined>(undefined);
 
   // Build the session once the player's progress has loaded (so selection is adaptive).
   useEffect(() => {
@@ -187,6 +192,8 @@ export function QuizScreen() {
     setSelected(new Set());
     setWager(null);
     setBetDelta(null);
+    setMapPreview(null);
+    setHintActive(false);
   }, []);
 
   const playAgain = useCallback(() => {
@@ -197,6 +204,8 @@ export function QuizScreen() {
     setWager(null);
     setBetDelta(null);
     setPoints(0);
+    setMapPreview(null);
+    setHintActive(false);
   }, [buildQuestions]);
 
   const toggleSelected = useCallback(
@@ -215,6 +224,35 @@ export function QuizScreen() {
   // Country id → continent, for tinting the map by region and zooming "find it"
   // questions to the target's continent. Stable so it never churns the map.
   const continentForCountry = useCallback((id: string) => getCountryById(id)?.continent, []);
+
+  // Find-it map: first tap previews a country, a second tap on the same one (or the
+  // Confirm button) commits it — a fat-fingered tap near the target no longer locks
+  // in a wrong answer the way an instant commit did.
+  const onFindItTap = useCallback(
+    (id: string) => {
+      if (feedback) return;
+      if (mapPreview === id) {
+        setMapPreview(null);
+        choose(id);
+      } else {
+        setMapPreview(id);
+      }
+    },
+    [feedback, mapPreview, choose],
+  );
+
+  // Briefly flash the target country as a hint, then fade it (the child still taps it).
+  const showHint = useCallback(() => {
+    setHintActive(true);
+    if (hintTimer.current !== undefined) window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHintActive(false), 1600);
+  }, []);
+  useEffect(
+    () => () => {
+      if (hintTimer.current !== undefined) window.clearTimeout(hintTimer.current);
+    },
+    [],
+  );
 
   if (!valid) {
     return (
@@ -306,6 +344,25 @@ export function QuizScreen() {
   const correctIds = multi ? new Set(multiSelectCorrectIds(question)) : null;
   // In Bet mode the answer options stay locked until a wager is placed.
   const betLocked = isBet && !feedback && wager === null;
+  // Encourage a near-miss on "find it": a wrong pick that borders the target.
+  const soClose =
+    isMapQuestion(question) &&
+    feedback !== null &&
+    !feedback.result.correct &&
+    (getCountryById(correct)?.neighbours.includes(feedback.chosen) ?? false);
+
+  // "Find it" frames the target together with its land neighbours (by centroid), so
+  // the map zooms to a sensible region instead of the whole world. Centroids dodge the
+  // overseas-territory trap — France's polygon reaches from Europe to the Pacific, so
+  // framing by polygon bounds would zoom right back out. Islands with no neighbours
+  // fall back to just the target. A fresh array each render is fine — WorldMap keys the
+  // zoom off `fitKey` (the question's answer), not the array's identity.
+  const findItTarget = isMapQuestion(question) ? getCountryById(correct) : undefined;
+  const regionPoints: Array<[number, number]> = findItTarget
+    ? [findItTarget.id, ...findItTarget.neighbours]
+        .map((id) => getCountryById(id)?.latlng)
+        .filter((p): p is [number, number] => Array.isArray(p))
+    : [];
 
   function optionClass(option: string): string {
     if (!feedback) return 'quiz-option';
@@ -381,15 +438,39 @@ export function QuizScreen() {
         <>
           <LazyWorldMap
             ariaLabel={promptText}
-            onSelectCountry={(id) => choose(id)}
+            onSelectCountry={onFindItTap}
+            nameOf={nameOf}
             className="world-map--explore"
             continentOf={continentForCountry}
-            fitContinent={getCountryById(correct)?.continent}
+            {...(regionPoints.length ? { fitPoints: regionPoints, fitKey: correct } : {})}
             {...(feedback
               ? { selectedId: feedback.chosen, highlightedIds: new Set([correct]) }
-              : {})}
+              : {
+                  ...(mapPreview ? { selectedId: mapPreview } : {}),
+                  ...(hintActive ? { highlightedIds: new Set([correct]) } : {}),
+                })}
           />
           <p className="map-hint">{t('games.quiz.mapHint')}</p>
+          {!feedback ? (
+            <div className="map-actions">
+              <button type="button" className="button map-actions__hint" onClick={showHint}>
+                {t('games.quiz.hintButton')}
+              </button>
+              {mapPreview ? (
+                <button
+                  type="button"
+                  className="button button--primary"
+                  onClick={() => {
+                    const pick = mapPreview;
+                    setMapPreview(null);
+                    choose(pick);
+                  }}
+                >
+                  {t('games.quiz.confirmPlace', { name: nameOf(mapPreview) })}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </>
       ) : null}
 
@@ -490,6 +571,14 @@ export function QuizScreen() {
           <p className="quiz-feedback__headline">
             {feedback.result.correct ? t('games.quiz.correct') : t('games.quiz.goodTry')}
           </p>
+          {soClose ? (
+            <p className="quiz-feedback__soclose">
+              {t('games.quiz.soClose', {
+                target: nameOf(correct),
+                chosen: nameOf(feedback.chosen),
+              })}
+            </p>
+          ) : null}
           {isBet && betDelta !== null ? (
             <p className="quiz-feedback__points">
               {t('games.quiz.points', { points: betDelta >= 0 ? `+${betDelta}` : betDelta })}

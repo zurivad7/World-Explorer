@@ -35,11 +35,26 @@ export interface WorldMapProps extends MapStateInput {
    */
   continentOf?: (id: string) => Continent | undefined;
   /**
-   * Zoom the view to fit this whole continent (e.g. a "find it" question scaffolds
-   * the search to the right region). Does not highlight any country, so it never
-   * reveals which one is the answer. Ignored when `focusId` is set.
+   * Zoom the view to frame these [lat, lng] points (e.g. a "find it" question frames
+   * the target country's centroid together with its neighbours'), so the search area
+   * is small and the target is a comfortable tap size. Centroids are used rather than
+   * polygon bounds on purpose: a country with far-flung overseas territory (France,
+   * Russia…) would otherwise blow the view up to the whole globe. No country is
+   * highlighted, so the exact answer isn't singled out. Ignored when `focusId` is set.
    */
-  fitContinent?: Continent | undefined;
+  fitPoints?: Array<[number, number]>;
+  /**
+   * Stable token for `fitPoints`: the fit only re-runs when this changes, so callers
+   * can pass a fresh array each render without re-zooming (e.g. the current question's
+   * answer id). Required for `fitPoints` to take effect after the first paint.
+   */
+  fitKey?: string;
+  /**
+   * Country id → display name for hover/tap tooltips, in the active language.
+   * Falls back to the (English) geometry name when omitted. Evaluated per tooltip
+   * open, so it tracks language changes; may be a fresh function each render.
+   */
+  nameOf?: (id: string) => string;
   ariaLabel?: string;
   className?: string;
 }
@@ -64,7 +79,9 @@ export function WorldMap({
   showTiles = false,
   interactive = true,
   continentOf,
-  fitContinent,
+  fitPoints,
+  fitKey,
+  nameOf,
   ariaLabel,
   className,
   ...stateInput
@@ -84,8 +101,10 @@ export function WorldMap({
   stateRef.current = stateInput;
   const continentOfRef = useRef(continentOf);
   continentOfRef.current = continentOf;
-  const fitContinentRef = useRef(fitContinent);
-  fitContinentRef.current = fitContinent;
+  const fitPointsRef = useRef(fitPoints);
+  fitPointsRef.current = fitPoints;
+  const nameOfRef = useRef(nameOf);
+  nameOfRef.current = nameOf;
 
   // Initialise the Leaflet map once, then load + render geometry.
   useEffect(() => {
@@ -102,6 +121,17 @@ export function WorldMap({
       keyboard: interactive,
       attributionControl: showTiles,
       minZoom: 1,
+      // Cap zoom-in: the vector geometry turns blocky past this, and it stops kids
+      // zooming off into a single country by accident.
+      maxZoom: 7,
+      // Keep the view on the world: you can't pan/zoom out into empty grey space.
+      maxBounds: [
+        [-90, -180],
+        [90, 180],
+      ],
+      maxBoundsViscosity: 1,
+      // Render polygons on a canvas — far smoother on phones with ~190 shapes.
+      preferCanvas: true,
       // Polygons are unwrapped past ±180° at build time (Russia/Fiji); disabling
       // world-copy avoids duplicating those small overhangs on the opposite edge.
       worldCopyJump: false,
@@ -127,15 +157,19 @@ export function WorldMap({
             const id = featureCountryId(feature as CountryFeature);
             if (!id) return;
             lyr.on('click', () => onSelectRef.current?.(id));
-            const name = (feature as CountryFeature).properties?.name ?? id;
-            if ('bindTooltip' in lyr) lyr.bindTooltip(name, { sticky: true });
+            const fallbackName = (feature as CountryFeature).properties?.name ?? id;
+            // Tooltip content is a function so it re-reads the (possibly localized)
+            // name each time it opens — tracks language changes without rebinding.
+            if ('bindTooltip' in lyr) {
+              lyr.bindTooltip(() => nameOfRef.current?.(id) ?? fallbackName, { sticky: true });
+            }
           },
         }).addTo(map);
         layerRef.current = layer;
 
         // Fit the whole world only when nothing narrows the view; a focused
-        // country or a continent zoom is handled by their own effects below.
-        if (!focusId && !fitContinentRef.current) {
+        // country or a region zoom is handled by their own effects below.
+        if (!focusId && !(fitPointsRef.current && fitPointsRef.current.length > 0)) {
           const b = layer.getBounds();
           if (b.isValid()) map.fitBounds(b, { padding: [8, 8] });
         }
@@ -218,27 +252,22 @@ export function WorldMap({
     }
   }, [focusId, markerLatLng, ready]);
 
-  // Zoom to a whole continent (e.g. a "find it" question scaffolds the search to
-  // the right region, so the target is a comfortable tap size). Fits the union of
-  // that continent's polygons without highlighting any one, so the answer is not
-  // revealed. `focusId` wins over this. `fitContinent` is a primitive, so this
-  // only re-runs when the question's continent actually changes.
+  // Zoom to frame a set of [lat, lng] points (e.g. a "find it" question frames the
+  // target's centroid together with its neighbours'), so the search area is small and
+  // the target is a comfortable tap size — without singling out the answer. `focusId`
+  // wins over this. `fitKey` is a stable primitive, so this only re-runs when the
+  // question actually changes — callers may pass a fresh array each render.
   useEffect(() => {
     const map = mapRef.current;
-    const layer = layerRef.current;
-    const continentOfFn = continentOfRef.current;
-    if (!map || !layer || focusId || !fitContinent || !continentOfFn) return;
+    const pts = fitPointsRef.current;
+    if (!map || focusId || !pts || pts.length === 0) return;
 
-    const bounds = L.latLngBounds([]);
-    layer.eachLayer((lyr) => {
-      const feature = (lyr as L.Layer & { feature?: CountryFeature }).feature;
-      const id = feature ? featureCountryId(feature) : undefined;
-      if (id && continentOfFn(id) === fitContinent && 'getBounds' in lyr) {
-        bounds.extend((lyr as L.Polygon).getBounds());
-      }
-    });
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [12, 12], maxZoom: 5 });
-  }, [fitContinent, focusId, ready]);
+    const bounds = L.latLngBounds(pts.map(([lat, lng]) => [lat, lng] as [number, number]));
+    // A lone country (an island with no land neighbours) shouldn't zoom in as hard as
+    // a cluster, or it fills the frame with sea. Generous padding keeps the whole of
+    // each framed country on screen around its centroid.
+    if (bounds.isValid()) map.fitBounds(bounds, { padding: [40, 40], maxZoom: pts.length <= 1 ? 4 : 5 });
+  }, [fitKey, focusId, ready]);
 
   if (error) {
     return (
