@@ -798,6 +798,14 @@ body {
   margin: 0 0 var(--space);
 }
 
+/* Once a country is picked, the hint turns into a clear "tap again to confirm"
+   prompt — brighter and bolder so the second-tap step is easy to notice. */
+.map-hint--confirm {
+  color: #1d6fb8;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
 /* ---- Quiz ---- */
 .quiz-progress {
   height: 12px;

@@ -187,6 +187,7 @@
       "countriesInQuestion": "Countries in this question",
       "flagOf": "Flag of {{name}}",
       "mapHint": "Tap a country to pick it, then confirm.",
+      "mapConfirmHint": "You picked {{name}} — tap it again to confirm.",
       "soClose": "So close! {{target}} is right next to {{chosen}}.",
       "wagerPrompt": "How sure are you? Bet your points!",
       "pts": "{{points}} pts",
