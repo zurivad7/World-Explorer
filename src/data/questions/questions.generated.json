@@ -100516,35 +100516,6 @@
     "source": "generated:world-explorer"
   },
   {
-    "id": "map-find-it-tv",
-    "type": "map-find-it",
-    "difficulty": "hard",
-    "ageBands": [
-      "11-13",
-      "expert"
-    ],
-    "topic": "location",
-    "prompt": "Find Tuvalu.",
-    "promptId": "findIt",
-    "options": [
-      "us",
-      "gb",
-      "tv",
-      "uy"
-    ],
-    "correctAnswer": "tv",
-    "explanation": "Tuvalu is in Oceania. Its capital is Funafuti.",
-    "explanationId": "findItExp",
-    "explanationVars": {
-      "c_country": "tv",
-      "k_continent": "Oceania",
-      "p_capital": "tv"
-    },
-    "countryId": "tv",
-    "active": true,
-    "source": "generated:world-explorer"
-  },
-  {
     "id": "geography-detective-tv",
     "type": "geography-detective",
     "difficulty": "hard",

@@ -13,16 +13,14 @@ test('explore map renders and a country can be opened', async ({ page }) => {
     .getByRole('link', { name: 'Explore', exact: true })
     .click();
 
-  // The Leaflet map (lazy-loaded) mounts, with country polygons drawn. The 50m
-  // geometry chunk is a few hundred KB, so allow extra time for it to download,
-  // parse and render under parallel test load. We assert on the polygon *count*
-  // (not the first path's visibility): the first path by id is a micro-state that
-  // is sub-pixel at world zoom, so a visibility check on it would be flaky.
+  // The Leaflet map (lazy-loaded) mounts and renders country polygons. The map uses
+  // a canvas renderer (preferCanvas) for performance, so the polygons are painted
+  // onto a single <canvas> in the overlay pane rather than as individual SVG paths;
+  // we assert that canvas is present. The 50m geometry chunk is a few hundred KB, so
+  // allow extra time for it to download, parse and render under parallel test load.
   const map = page.locator('.leaflet-container');
   await expect(map).toBeVisible({ timeout: 15_000 });
-  await expect
-    .poll(() => page.locator('.leaflet-container path').count(), { timeout: 15_000 })
-    .toBeGreaterThan(10);
+  await expect(page.locator('.leaflet-container canvas').first()).toBeVisible({ timeout: 15_000 });
 
   // The accessible list fallback lets us open a country without the map.
   await page.getByRole('link', { name: /France/i }).click();

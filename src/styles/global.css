@@ -798,6 +798,18 @@ body {
   margin: 0 0 var(--space);
 }
 
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 var(--space);
+}
+
+.map-actions__hint {
+  background: #eef3fb;
+  color: #1d6fb8;
+}
+
 /* ---- Quiz ---- */
 .quiz-progress {
   height: 12px;
@@ -1066,6 +1078,11 @@ body {
 
 .quiz-feedback__explanation {
   margin: 0 0 14px;
+}
+
+.quiz-feedback__soclose {
+  margin: 0 0 8px;
+  font-weight: 600;
 }
 
 .quiz-summary {
