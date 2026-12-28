@@ -434,7 +434,13 @@ export function QuizScreen() {
                 ? { selectedId: mapPreview }
                 : {})}
           />
-          <p className="map-hint">{t('games.quiz.mapHint')}</p>
+          {!feedback ? (
+            <p className={mapPreview ? 'map-hint map-hint--confirm' : 'map-hint'}>
+              {mapPreview
+                ? t('games.quiz.mapConfirmHint', { name: nameOf(mapPreview) })
+                : t('games.quiz.mapHint')}
+            </p>
+          ) : null}
         </>
       ) : null}
 
